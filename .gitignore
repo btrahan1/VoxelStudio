@@ -4,6 +4,7 @@ builds/
 storytime/
 worlds/
 series/
+renders/
 __pycache__/
 *.pyc
 .qwen/
