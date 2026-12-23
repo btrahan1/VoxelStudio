@@ -1,0 +1,980 @@
+{
+  "title": "The Park - A Desolate Realm",
+  "musicTrack": "adventure_fantasy",
+  "scenes": [
+    {
+      "title": "Awakening in the Desolate Realm",
+      "world": "maple_street",
+      "props": [
+        {
+          "kind": "bench",
+          "x": 0,
+          "y": 0.4,
+          "z": 0,
+          "w": 2.5,
+          "h": 0.8,
+          "d": 0.8,
+          "color": "#2d6a4f",
+          "tex": "wood"
+        },
+        {
+          "kind": "lamp_post",
+          "x": 5,
+          "y": 0,
+          "z": -3,
+          "w": 0.4,
+          "h": 4,
+          "d": 0.4,
+          "color": "#374151",
+          "tex": "metal",
+          "glow": true
+        },
+        {
+          "kind": "trash_can",
+          "x": -4,
+          "y": 0,
+          "z": 2,
+          "w": 0.8,
+          "h": 1.2,
+          "d": 0.8,
+          "color": "#6b7280",
+          "tex": "metal"
+        }
+      ],
+      "characters": [
+        {
+          "id": "wei",
+          "name": "Wei",
+          "isDog": false,
+          "shirtColor": "#1e40af",
+          "pantsColor": "#1e3a5f",
+          "skinColor": "#f1c27d",
+          "hairColor": "#111827",
+          "headbandColor": "#3b82f6",
+          "prop": "none",
+          "leashTo": "",
+          "voice": "am_eric",
+          "x": 0,
+          "z": 0,
+          "rotY": 1.57
+        },
+        {
+          "id": "cyclist",
+          "name": "Cyclist",
+          "isDog": false,
+          "shirtColor": "#f97316",
+          "pantsColor": "#1f2937",
+          "skinColor": "#d4a574",
+          "hairColor": "#78350f",
+          "headbandColor": "",
+          "prop": "none",
+          "leashTo": "",
+          "voice": "am_liam",
+          "x": 8,
+          "z": -2,
+          "rotY": -1.57
+        }
+      ],
+      "beats": [
+        {
+          "durationSec": 3.5,
+          "camera": {
+            "mode": "closeup",
+            "target": "wei",
+            "offset": [
+              0,
+              2.0,
+              4.0
+            ],
+            "lookOffset": [
+              0,
+              1.2,
+              0
+            ]
+          },
+          "actions": [
+            {
+              "char": "wei",
+              "anim": "sit",
+              "emotion": "shocked"
+            }
+          ],
+          "speaker": "",
+          "dialogue": "",
+          "vfx": "dust",
+          "vfxTarget": "wei"
+        },
+        {
+          "durationSec": 3.0,
+          "camera": {
+            "mode": "follow",
+            "target": "wei",
+            "offset": [
+              0,
+              3.0,
+              6.0
+            ],
+            "lookOffset": [
+              0,
+              1.4,
+              0
+            ]
+          },
+          "actions": [
+            {
+              "char": "wei",
+              "anim": "walk",
+              "emotion": "neutral",
+              "moveTo": [
+                0,
+                1
+              ]
+            }
+          ],
+          "speaker": "wei",
+          "dialogue": "A Desolate Realm. Worst possible outcome.",
+          "vfx": "",
+          "vfxTarget": ""
+        },
+        {
+          "durationSec": 3.0,
+          "camera": {
+            "mode": "orbit",
+            "target": "wei",
+            "offset": [
+              5,
+              3.5,
+              5
+            ],
+            "lookOffset": [
+              0,
+              1.4,
+              0
+            ]
+          },
+          "actions": [
+            {
+              "char": "wei",
+              "anim": "idle",
+              "emotion": "neutral"
+            }
+          ],
+          "speaker": "",
+          "dialogue": "",
+          "vfx": "",
+          "vfxTarget": ""
+        },
+        {
+          "durationSec": 3.5,
+          "camera": {
+            "mode": "twoshot",
+            "target": "cyclist",
+            "target2": "wei",
+            "offset": [
+              0,
+              3.0,
+              7.0
+            ],
+            "lookOffset": [
+              0,
+              1.4,
+              0
+            ]
+          },
+          "actions": [
+            {
+              "char": "cyclist",
+              "anim": "run",
+              "emotion": "shocked",
+              "moveTo": [
+                6,
+                -4
+              ]
+            },
+            {
+              "char": "wei",
+              "anim": "idle",
+              "emotion": "neutral"
+            }
+          ],
+          "speaker": "cyclist",
+          "dialogue": "Nice cosplay, buddy!",
+          "vfx": "",
+          "vfxTarget": ""
+        },
+        {
+          "durationSec": 3.0,
+          "camera": {
+            "mode": "closeup",
+            "target": "wei",
+            "offset": [
+              0,
+              2.0,
+              3.5
+            ],
+            "lookOffset": [
+              0,
+              1.2,
+              0
+            ]
+          },
+          "actions": [
+            {
+              "char": "wei",
+              "anim": "bow",
+              "emotion": "neutral"
+            }
+          ],
+          "speaker": "wei",
+          "dialogue": "This one thanks you, fellow Daoist.",
+          "vfx": "",
+          "vfxTarget": ""
+        },
+        {
+          "durationSec": 2.5,
+          "camera": {
+            "mode": "follow",
+            "target": "wei",
+            "offset": [
+              0,
+              3.0,
+              6.0
+            ],
+            "lookOffset": [
+              0,
+              1.4,
+              0
+            ]
+          },
+          "actions": [
+            {
+              "char": "wei",
+              "anim": "walk",
+              "emotion": "neutral",
+              "moveTo": [
+                4,
+                3
+              ]
+            }
+          ],
+          "speaker": "",
+          "dialogue": "",
+          "vfx": "",
+          "vfxTarget": ""
+        }
+      ]
+    },
+    {
+      "title": "The Game of Generals - Street Chess",
+      "world": "maple_street",
+      "props": [
+        {
+          "kind": "table",
+          "x": 0,
+          "y": 0.5,
+          "z": 0,
+          "w": 2.0,
+          "h": 1.0,
+          "d": 2.0,
+          "color": "#78716c",
+          "tex": "stone"
+        },
+        {
+          "kind": "chair",
+          "x": -1.5,
+          "y": 0.3,
+          "z": 0,
+          "w": 0.6,
+          "h": 0.6,
+          "d": 0.6,
+          "color": "#57534e",
+          "tex": "stone"
+        },
+        {
+          "kind": "chair",
+          "x": 1.5,
+          "y": 0.3,
+          "z": 0,
+          "w": 0.6,
+          "h": 0.6,
+          "d": 0.6,
+          "color": "#57534e",
+          "tex": "stone"
+        },
+        {
+          "kind": "sign_board",
+          "x": 3,
+          "y": 0,
+          "z": -2,
+          "w": 1.5,
+          "h": 2.5,
+          "d": 0.2,
+          "color": "#292524",
+          "tex": "wood"
+        }
+      ],
+      "characters": [
+        {
+          "id": "wei",
+          "name": "Wei",
+          "isDog": false,
+          "shirtColor": "#1e40af",
+          "pantsColor": "#1e3a5f",
+          "skinColor": "#f1c27d",
+          "hairColor": "#111827",
+          "headbandColor": "#3b82f6",
+          "prop": "none",
+          "leashTo": "",
+          "voice": "am_eric",
+          "x": -3,
+          "z": 0,
+          "rotY": 1.57
+        },
+        {
+          "id": "flash",
+          "name": "Flash",
+          "isDog": false,
+          "shirtColor": "#7c3aed",
+          "pantsColor": "#1f2937",
+          "skinColor": "#8d5524",
+          "hairColor": "#111827",
+          "headbandColor": "",
+          "prop": "none",
+          "leashTo": "",
+          "voice": "am_adam",
+          "x": 3,
+          "z": 0,
+          "rotY": -1.57
+        },
+        {
+          "id": "crowd1",
+          "name": "Spectator",
+          "isDog": false,
+          "shirtColor": "#dc2626",
+          "pantsColor": "#374151",
+          "skinColor": "#f1c27d",
+          "hairColor": "#92400e",
+          "headbandColor": "",
+          "prop": "none",
+          "leashTo": "",
+          "voice": "af_jessica",
+          "x": 0,
+          "z": 3,
+          "rotY": 3.14
+        }
+      ],
+      "beats": [
+        {
+          "durationSec": 3.0,
+          "camera": {
+            "mode": "follow",
+            "target": "wei",
+            "offset": [
+              0,
+              3.0,
+              6.0
+            ],
+            "lookOffset": [
+              0,
+              1.4,
+              0
+            ]
+          },
+          "actions": [
+            {
+              "char": "wei",
+              "anim": "walk",
+              "emotion": "neutral",
+              "moveTo": [
+                0,
+                2
+              ]
+            }
+          ],
+          "speaker": "",
+          "dialogue": "",
+          "vfx": "",
+          "vfxTarget": ""
+        },
+        {
+          "durationSec": 3.5,
+          "camera": {
+            "mode": "ots",
+            "target": "flash",
+            "overTarget": "wei",
+            "offset": [
+              0,
+              2.5,
+              5.0
+            ],
+            "lookOffset": [
+              0,
+              1.0,
+              0
+            ]
+          },
+          "actions": [
+            {
+              "char": "flash",
+              "anim": "point",
+              "emotion": "smug"
+            },
+            {
+              "char": "wei",
+              "anim": "idle",
+              "emotion": "neutral"
+            }
+          ],
+          "speaker": "flash",
+          "dialogue": "Yo, Bruce Lee! You want next? Five bucks.",
+          "vfx": "",
+          "vfxTarget": ""
+        },
+        {
+          "durationSec": 3.0,
+          "camera": {
+            "mode": "closeup",
+            "target": "wei",
+            "offset": [
+              0,
+              2.0,
+              3.5
+            ],
+            "lookOffset": [
+              0,
+              1.2,
+              0
+            ]
+          },
+          "actions": [
+            {
+              "char": "wei",
+              "anim": "idle",
+              "emotion": "smug"
+            }
+          ],
+          "speaker": "wei",
+          "dialogue": "Five... bucks?",
+          "vfx": "",
+          "vfxTarget": ""
+        },
+        {
+          "durationSec": 3.5,
+          "camera": {
+            "mode": "twoshot",
+            "target": "wei",
+            "target2": "flash",
+            "offset": [
+              0,
+              3.0,
+              6.0
+            ],
+            "lookOffset": [
+              0,
+              1.0,
+              0
+            ]
+          },
+          "actions": [
+            {
+              "char": "wei",
+              "anim": "idle",
+              "emotion": "neutral"
+            },
+            {
+              "char": "flash",
+              "anim": "idle",
+              "emotion": "smug"
+            }
+          ],
+          "speaker": "wei",
+          "dialogue": "I have no currency. But I will wager this.",
+          "vfx": "qi_burst",
+          "vfxTarget": "wei"
+        },
+        {
+          "durationSec": 3.0,
+          "camera": {
+            "mode": "closeup",
+            "target": "flash",
+            "offset": [
+              0,
+              2.0,
+              3.5
+            ],
+            "lookOffset": [
+              0,
+              1.2,
+              0
+            ]
+          },
+          "actions": [
+            {
+              "char": "flash",
+              "anim": "idle",
+              "emotion": "happy"
+            }
+          ],
+          "speaker": "flash",
+          "dialogue": "A Spirit Stone? Man, you crazy. But whatever. If I win, I take your rock and your robes.",
+          "vfx": "",
+          "vfxTarget": ""
+        },
+        {
+          "durationSec": 3.0,
+          "camera": {
+            "mode": "ots",
+            "target": "wei",
+            "overTarget": "flash",
+            "offset": [
+              0,
+              2.5,
+              5.0
+            ],
+            "lookOffset": [
+              0,
+              1.0,
+              0
+            ]
+          },
+          "actions": [
+            {
+              "char": "wei",
+              "anim": "sit",
+              "emotion": "neutral"
+            },
+            {
+              "char": "flash",
+              "anim": "sit",
+              "emotion": "smug"
+            }
+          ],
+          "speaker": "wei",
+          "dialogue": "Acceptable.",
+          "vfx": "",
+          "vfxTarget": ""
+        },
+        {
+          "durationSec": 4.0,
+          "camera": {
+            "mode": "crane",
+            "target": "wei",
+            "offset": [
+              0,
+              5.0,
+              8.0
+            ],
+            "lookOffset": [
+              0,
+              0.8,
+              0
+            ]
+          },
+          "actions": [
+            {
+              "char": "wei",
+              "anim": "point",
+              "emotion": "smug"
+            },
+            {
+              "char": "flash",
+              "anim": "shocked",
+              "emotion": "shocked"
+            }
+          ],
+          "speaker": "wei",
+          "dialogue": "Check. ... Mate.",
+          "vfx": "sparks",
+          "vfxTarget": "flash"
+        },
+        {
+          "durationSec": 3.5,
+          "camera": {
+            "mode": "closeup",
+            "target": "flash",
+            "offset": [
+              0,
+              2.0,
+              3.5
+            ],
+            "lookOffset": [
+              0,
+              1.2,
+              0
+            ]
+          },
+          "actions": [
+            {
+              "char": "flash",
+              "anim": "shocked",
+              "emotion": "shocked"
+            }
+          ],
+          "speaker": "flash",
+          "dialogue": "You... you hustling me?",
+          "vfx": "",
+          "vfxTarget": ""
+        },
+        {
+          "durationSec": 4.0,
+          "camera": {
+            "mode": "twoshot",
+            "target": "wei",
+            "target2": "flash",
+            "offset": [
+              0,
+              3.0,
+              6.0
+            ],
+            "lookOffset": [
+              0,
+              1.2,
+              0
+            ]
+          },
+          "actions": [
+            {
+              "char": "wei",
+              "anim": "idle",
+              "emotion": "neutral"
+            },
+            {
+              "char": "flash",
+              "anim": "idle",
+              "emotion": "angry"
+            }
+          ],
+          "speaker": "wei",
+          "dialogue": "I am simply playing. Your defense is full of openings. You leave your King exposed like a drunken peasant.",
+          "vfx": "",
+          "vfxTarget": ""
+        }
+      ]
+    },
+    {
+      "title": "Challenge the Disciple",
+      "world": "maple_street",
+      "props": [
+        {
+          "kind": "table",
+          "x": 0,
+          "y": 0.5,
+          "z": 0,
+          "w": 2.0,
+          "h": 1.0,
+          "d": 2.0,
+          "color": "#78716c",
+          "tex": "stone"
+        },
+        {
+          "kind": "sign_board",
+          "x": -2,
+          "y": 0,
+          "z": -1,
+          "w": 1.8,
+          "h": 2.0,
+          "d": 0.2,
+          "color": "#44403c",
+          "tex": "wood"
+        },
+        {
+          "kind": "bench",
+          "x": 4,
+          "y": 0.4,
+          "z": 3,
+          "w": 2.5,
+          "h": 0.8,
+          "d": 0.8,
+          "color": "#2d6a4f",
+          "tex": "wood"
+        },
+        {
+          "kind": "lamp_post",
+          "x": -5,
+          "y": 0,
+          "z": 2,
+          "w": 0.4,
+          "h": 4,
+          "d": 0.4,
+          "color": "#374151",
+          "tex": "metal",
+          "glow": true
+        }
+      ],
+      "characters": [
+        {
+          "id": "wei",
+          "name": "Wei",
+          "isDog": false,
+          "shirtColor": "#1e40af",
+          "pantsColor": "#1e3a5f",
+          "skinColor": "#f1c27d",
+          "hairColor": "#111827",
+          "headbandColor": "#3b82f6",
+          "prop": "none",
+          "leashTo": "",
+          "voice": "am_eric",
+          "x": 0,
+          "z": 0,
+          "rotY": 1.57
+        },
+        {
+          "id": "teen",
+          "name": "Teen",
+          "isDog": false,
+          "shirtColor": "#10b981",
+          "pantsColor": "#6b7280",
+          "skinColor": "#d4a574",
+          "hairColor": "#fbbf24",
+          "headbandColor": "",
+          "prop": "none",
+          "leashTo": "",
+          "voice": "af_heart",
+          "x": -3,
+          "z": 2,
+          "rotY": 1.57
+        },
+        {
+          "id": "crowd2",
+          "name": "Spectator",
+          "isDog": false,
+          "shirtColor": "#e11d48",
+          "pantsColor": "#1f2937",
+          "skinColor": "#8d5524",
+          "hairColor": "#111827",
+          "headbandColor": "",
+          "prop": "none",
+          "leashTo": "",
+          "voice": "am_echo",
+          "x": 3,
+          "z": 3,
+          "rotY": -2.0
+        }
+      ],
+      "beats": [
+        {
+          "durationSec": 3.5,
+          "camera": {
+            "mode": "orbit",
+            "target": "wei",
+            "offset": [
+              6,
+              4.0,
+              6
+            ],
+            "lookOffset": [
+              0,
+              1.0,
+              0
+            ]
+          },
+          "actions": [
+            {
+              "char": "wei",
+              "anim": "sit",
+              "emotion": "neutral"
+            },
+            {
+              "char": "teen",
+              "anim": "idle",
+              "emotion": "shocked"
+            },
+            {
+              "char": "crowd2",
+              "anim": "idle",
+              "emotion": "shocked"
+            }
+          ],
+          "speaker": "",
+          "dialogue": "",
+          "vfx": "",
+          "vfxTarget": ""
+        },
+        {
+          "durationSec": 4.0,
+          "camera": {
+            "mode": "twoshot",
+            "target": "wei",
+            "target2": "teen",
+            "offset": [
+              0,
+              3.0,
+              6.0
+            ],
+            "lookOffset": [
+              0,
+              1.2,
+              0
+            ]
+          },
+          "actions": [
+            {
+              "char": "wei",
+              "anim": "idle",
+              "emotion": "neutral"
+            },
+            {
+              "char": "teen",
+              "anim": "idle",
+              "emotion": "happy"
+            }
+          ],
+          "speaker": "teen",
+          "dialogue": "You're amazing! Are you a Grandmaster?",
+          "vfx": "",
+          "vfxTarget": ""
+        },
+        {
+          "durationSec": 4.0,
+          "camera": {
+            "mode": "closeup",
+            "target": "wei",
+            "offset": [
+              0,
+              2.0,
+              3.5
+            ],
+            "lookOffset": [
+              0,
+              1.2,
+              0
+            ]
+          },
+          "actions": [
+            {
+              "char": "wei",
+              "anim": "idle",
+              "emotion": "neutral"
+            }
+          ],
+          "speaker": "wei",
+          "dialogue": "I am merely an Outer Disciple. In my sect, I am ranked 4,392.",
+          "vfx": "",
+          "vfxTarget": ""
+        },
+        {
+          "durationSec": 3.0,
+          "camera": {
+            "mode": "closeup",
+            "target": "teen",
+            "offset": [
+              0,
+              2.0,
+              3.5
+            ],
+            "lookOffset": [
+              0,
+              1.2,
+              0
+            ]
+          },
+          "actions": [
+            {
+              "char": "teen",
+              "anim": "idle",
+              "emotion": "shocked"
+            }
+          ],
+          "speaker": "teen",
+          "dialogue": "Wow. Your sect must be huge.",
+          "vfx": "",
+          "vfxTarget": ""
+        },
+        {
+          "durationSec": 3.5,
+          "camera": {
+            "mode": "crane",
+            "target": "wei",
+            "offset": [
+              0,
+              5.0,
+              8.0
+            ],
+            "lookOffset": [
+              0,
+              1.4,
+              0
+            ]
+          },
+          "actions": [
+            {
+              "char": "wei",
+              "anim": "idle",
+              "emotion": "neutral"
+            }
+          ],
+          "speaker": "",
+          "dialogue": "",
+          "vfx": "",
+          "vfxTarget": ""
+        },
+        {
+          "durationSec": 3.0,
+          "camera": {
+            "mode": "follow",
+            "target": "wei",
+            "offset": [
+              0,
+              3.0,
+              6.0
+            ],
+            "lookOffset": [
+              0,
+              1.4,
+              0
+            ]
+          },
+          "actions": [
+            {
+              "char": "wei",
+              "anim": "walk",
+              "emotion": "happy",
+              "moveTo": [
+                5,
+                5
+              ]
+            }
+          ],
+          "speaker": "wei",
+          "dialogue": "That is enough. The Disciple must rest.",
+          "vfx": "",
+          "vfxTarget": ""
+        },
+        {
+          "durationSec": 3.0,
+          "camera": {
+            "mode": "follow",
+            "target": "wei",
+            "offset": [
+              0,
+              3.5,
+              7.0
+            ],
+            "lookOffset": [
+              0,
+              1.4,
+              0
+            ]
+          },
+          "actions": [
+            {
+              "char": "wei",
+              "anim": "walk",
+              "emotion": "neutral",
+              "moveTo": [
+                8,
+                7
+              ]
+            }
+          ],
+          "speaker": "wei",
+          "dialogue": "If the Dao wills it.",
+          "vfx": "",
+          "vfxTarget": ""
+        }
+      ]
+    }
+  ],
+  "id": "the_park_a_desolate_realm_174233",
+  "savedAt": 1797896553.7124846
+}

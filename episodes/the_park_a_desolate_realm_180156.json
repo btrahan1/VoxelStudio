@@ -1,0 +1,1098 @@
+{
+  "title": "The Park \u2014 A Desolate Realm",
+  "musicTrack": "upbeat_comedy",
+  "scenes": [
+    {
+      "title": "Awakening in the Desolate Realm",
+      "world": "maple_street",
+      "props": [
+        {
+          "kind": "sign",
+          "text": "CENTRAL PARK",
+          "x": 0,
+          "y": 2.8,
+          "z": -10,
+          "color": "#2d5a27",
+          "textColor": "#f5f5dc",
+          "w": 3.8,
+          "h": 1.2
+        },
+        {
+          "kind": "sign",
+          "text": "CHESS $5",
+          "x": 5,
+          "y": 2.2,
+          "z": 3,
+          "color": "#1a1a2e",
+          "textColor": "#ffd700",
+          "w": 2.4,
+          "h": 1.0
+        },
+        {
+          "kind": "bench",
+          "x": -2,
+          "y": 0.4,
+          "z": 0,
+          "color": "#2d7a2d",
+          "w": 2.0,
+          "h": 0.5
+        }
+      ],
+      "characters": [
+        {
+          "id": "wei",
+          "name": "Wei",
+          "isDog": false,
+          "shirtColor": "#1e4a8a",
+          "pantsColor": "#1e3a6e",
+          "skinColor": "#f1c27d",
+          "hairColor": "#111827",
+          "headbandColor": "#4a90d9",
+          "prop": "none",
+          "leashTo": "",
+          "voice": "am_eric",
+          "x": -2,
+          "z": 0,
+          "rotY": 1.57
+        },
+        {
+          "id": "cyclist",
+          "name": "Cyclist",
+          "isDog": false,
+          "shirtColor": "#ff4444",
+          "pantsColor": "#222222",
+          "skinColor": "#e8beac",
+          "hairColor": "#8B4513",
+          "headbandColor": "",
+          "prop": "none",
+          "leashTo": "",
+          "voice": "am_liam",
+          "x": 8,
+          "z": -3,
+          "rotY": -1.57
+        }
+      ],
+      "beats": [
+        {
+          "durationSec": 4.0,
+          "camera": {
+            "mode": "crane",
+            "target": "wei",
+            "offset": [
+              0,
+              6.0,
+              10.0
+            ],
+            "lookOffset": [
+              0,
+              1.0,
+              0
+            ]
+          },
+          "actions": [
+            {
+              "char": "wei",
+              "anim": "sit",
+              "emotion": "shocked"
+            }
+          ],
+          "speaker": "narrator",
+          "dialogue": "Han Wei, disgraced Outer Disciple of the Azure Cloud Sect, awoke on a park bench in a realm so desolate it barely qualified as a dimension.",
+          "popup": "",
+          "popupTarget": "",
+          "vfx": "dust",
+          "vfxTarget": "wei"
+        },
+        {
+          "durationSec": 3.5,
+          "camera": {
+            "mode": "closeup",
+            "target": "wei",
+            "offset": [
+              0,
+              2.0,
+              4.0
+            ],
+            "lookOffset": [
+              0,
+              1.2,
+              0
+            ]
+          },
+          "actions": [
+            {
+              "char": "wei",
+              "anim": "idle",
+              "emotion": "shocked"
+            }
+          ],
+          "speaker": "wei",
+          "isThought": true,
+          "dialogue": "Poison Realm? Did the teleportation array fail?",
+          "popup": "?",
+          "popupTarget": "wei",
+          "vfx": "",
+          "vfxTarget": ""
+        },
+        {
+          "durationSec": 3.5,
+          "camera": {
+            "mode": "follow",
+            "target": "wei",
+            "offset": [
+              0,
+              3.0,
+              6.0
+            ],
+            "lookOffset": [
+              0,
+              1.4,
+              0
+            ]
+          },
+          "actions": [
+            {
+              "char": "wei",
+              "moveTo": [
+                -2,
+                1
+              ],
+              "anim": "idle",
+              "emotion": "neutral"
+            }
+          ],
+          "speaker": "wei",
+          "dialogue": "A Desolate Realm. Worst possible outcome.",
+          "popup": "",
+          "popupTarget": "",
+          "vfx": "",
+          "vfxTarget": ""
+        },
+        {
+          "durationSec": 3.0,
+          "camera": {
+            "mode": "ots",
+            "target": "wei",
+            "overTarget": "wei",
+            "offset": [
+              -2,
+              2.5,
+              5.0
+            ],
+            "lookOffset": [
+              0,
+              1.4,
+              0
+            ]
+          },
+          "actions": [
+            {
+              "char": "cyclist",
+              "moveTo": [
+                4,
+                -3
+              ],
+              "anim": "run",
+              "emotion": "shocked"
+            },
+            {
+              "char": "wei",
+              "anim": "idle",
+              "emotion": "neutral"
+            }
+          ],
+          "speaker": "wei",
+          "isThought": true,
+          "dialogue": "Running from a beast? I see no Spirit Tigers. No Void Wolves. Just... humans. Walking dogs too small to be useful in battle.",
+          "popup": "",
+          "popupTarget": "",
+          "vfx": "",
+          "vfxTarget": ""
+        },
+        {
+          "durationSec": 3.5,
+          "camera": {
+            "mode": "twoshot",
+            "target": "wei",
+            "target2": "cyclist",
+            "offset": [
+              0,
+              3.0,
+              7.0
+            ],
+            "lookOffset": [
+              0,
+              1.4,
+              0
+            ]
+          },
+          "actions": [
+            {
+              "char": "cyclist",
+              "moveTo": [
+                0,
+                -1
+              ],
+              "anim": "walk",
+              "emotion": "smug"
+            },
+            {
+              "char": "wei",
+              "anim": "bow",
+              "emotion": "neutral"
+            }
+          ],
+          "speaker": "cyclist",
+          "dialogue": "Nice cosplay, buddy!",
+          "popup": "!",
+          "popupTarget": "cyclist",
+          "vfx": "",
+          "vfxTarget": ""
+        },
+        {
+          "durationSec": 3.0,
+          "camera": {
+            "mode": "ots",
+            "target": "cyclist",
+            "overTarget": "cyclist",
+            "offset": [
+              2,
+              2.5,
+              5.0
+            ],
+            "lookOffset": [
+              0,
+              1.4,
+              0
+            ]
+          },
+          "actions": [
+            {
+              "char": "wei",
+              "anim": "bow",
+              "emotion": "neutral"
+            },
+            {
+              "char": "cyclist",
+              "moveTo": [
+                8,
+                -3
+              ],
+              "anim": "run",
+              "emotion": "shocked"
+            }
+          ],
+          "speaker": "wei",
+          "dialogue": "This one thanks you, fellow Daoist.",
+          "popup": "",
+          "popupTarget": "",
+          "vfx": "",
+          "vfxTarget": ""
+        },
+        {
+          "durationSec": 3.5,
+          "camera": {
+            "mode": "follow",
+            "target": "wei",
+            "offset": [
+              0,
+              3.5,
+              7.0
+            ],
+            "lookOffset": [
+              0,
+              1.4,
+              0
+            ]
+          },
+          "actions": [
+            {
+              "char": "wei",
+              "moveTo": [
+                5,
+                3
+              ],
+              "anim": "walk",
+              "emotion": "neutral"
+            }
+          ],
+          "speaker": "narrator",
+          "dialogue": "Wei wandered until he heard the clack-clack-clack of stones. A familiar sound. The universal language of people pretending to be smart.",
+          "popup": "",
+          "popupTarget": "",
+          "vfx": "",
+          "vfxTarget": ""
+        }
+      ]
+    },
+    {
+      "title": "The Chess Table",
+      "world": "maple_street",
+      "props": [
+        {
+          "kind": "sign",
+          "text": "CHESS $5",
+          "x": 5,
+          "y": 2.2,
+          "z": 3,
+          "color": "#1a1a2e",
+          "textColor": "#ffd700",
+          "w": 2.4,
+          "h": 1.0
+        },
+        {
+          "kind": "sign",
+          "text": "GRANDMASTER FLASH",
+          "x": 7,
+          "y": 2.5,
+          "z": 1,
+          "color": "#8b0000",
+          "textColor": "#ffffff",
+          "w": 3.6,
+          "h": 1.0
+        },
+        {
+          "kind": "table",
+          "x": 5,
+          "y": 0.6,
+          "z": 4,
+          "color": "#5c4033",
+          "w": 1.8,
+          "h": 0.6
+        }
+      ],
+      "characters": [
+        {
+          "id": "wei",
+          "name": "Wei",
+          "isDog": false,
+          "shirtColor": "#1e4a8a",
+          "pantsColor": "#1e3a6e",
+          "skinColor": "#f1c27d",
+          "hairColor": "#111827",
+          "headbandColor": "#4a90d9",
+          "prop": "none",
+          "leashTo": "",
+          "voice": "am_eric",
+          "x": 3,
+          "z": 4,
+          "rotY": 0
+        },
+        {
+          "id": "flash",
+          "name": "Flash",
+          "isDog": false,
+          "shirtColor": "#333333",
+          "pantsColor": "#1a1a1a",
+          "skinColor": "#c68642",
+          "hairColor": "#111111",
+          "headbandColor": "",
+          "prop": "none",
+          "leashTo": "",
+          "voice": "am_echo",
+          "x": 6,
+          "z": 4,
+          "rotY": 3.14
+        }
+      ],
+      "beats": [
+        {
+          "durationSec": 3.5,
+          "camera": {
+            "mode": "crane",
+            "target": "wei",
+            "offset": [
+              0,
+              5.0,
+              8.0
+            ],
+            "lookOffset": [
+              0,
+              1.0,
+              0
+            ]
+          },
+          "actions": [
+            {
+              "char": "wei",
+              "moveTo": [
+                5,
+                4
+              ],
+              "anim": "walk",
+              "emotion": "neutral"
+            },
+            {
+              "char": "flash",
+              "anim": "idle",
+              "emotion": "smug"
+            }
+          ],
+          "speaker": "narrator",
+          "dialogue": "The chess tables of Central Park. A battlefield where empires rise and fall in twelve moves, and the currency is crumpled paper.",
+          "popup": "",
+          "popupTarget": "",
+          "vfx": "",
+          "vfxTarget": ""
+        },
+        {
+          "durationSec": 3.5,
+          "camera": {
+            "mode": "closeup",
+            "target": "wei",
+            "offset": [
+              0,
+              2.0,
+              3.5
+            ],
+            "lookOffset": [
+              0,
+              1.2,
+              0
+            ]
+          },
+          "actions": [
+            {
+              "char": "wei",
+              "anim": "idle",
+              "emotion": "neutral"
+            }
+          ],
+          "speaker": "wei",
+          "isThought": true,
+          "dialogue": "The Game of Generals? No. Simpler. Much simpler. An 8x8 grid. Two dimensions. It is... adorable.",
+          "popup": "",
+          "popupTarget": "",
+          "vfx": "",
+          "vfxTarget": ""
+        },
+        {
+          "durationSec": 3.0,
+          "camera": {
+            "mode": "twoshot",
+            "target": "wei",
+            "target2": "flash",
+            "offset": [
+              0,
+              3.0,
+              6.0
+            ],
+            "lookOffset": [
+              0,
+              1.4,
+              0
+            ]
+          },
+          "actions": [
+            {
+              "char": "flash",
+              "anim": "point",
+              "emotion": "smug"
+            },
+            {
+              "char": "wei",
+              "anim": "idle",
+              "emotion": "neutral"
+            }
+          ],
+          "speaker": "flash",
+          "dialogue": "Yo, Bruce Lee! You want next? Five bucks.",
+          "popup": "!",
+          "popupTarget": "flash",
+          "vfx": "",
+          "vfxTarget": ""
+        },
+        {
+          "durationSec": 4.0,
+          "camera": {
+            "mode": "ots",
+            "target": "flash",
+            "overTarget": "flash",
+            "offset": [
+              2,
+              2.5,
+              5.0
+            ],
+            "lookOffset": [
+              0,
+              1.4,
+              0
+            ]
+          },
+          "actions": [
+            {
+              "char": "wei",
+              "anim": "idle",
+              "emotion": "neutral"
+            },
+            {
+              "char": "flash",
+              "anim": "idle",
+              "emotion": "smug"
+            }
+          ],
+          "speaker": "wei",
+          "dialogue": "I have no currency. But I will wager this.",
+          "popup": "",
+          "popupTarget": "",
+          "vfx": "",
+          "vfxTarget": ""
+        },
+        {
+          "durationSec": 3.0,
+          "camera": {
+            "mode": "closeup",
+            "target": "flash",
+            "offset": [
+              0,
+              2.0,
+              3.5
+            ],
+            "lookOffset": [
+              0,
+              1.2,
+              0
+            ]
+          },
+          "actions": [
+            {
+              "char": "flash",
+              "anim": "idle",
+              "emotion": "smug"
+            },
+            {
+              "char": "wei",
+              "anim": "sit",
+              "emotion": "neutral"
+            }
+          ],
+          "speaker": "flash",
+          "dialogue": "A Spirit Stone? Man, you crazy. But whatever. If I win, I take your rock and your robes. If you win, you get five bucks.",
+          "popup": "\ud83d\ude02",
+          "popupTarget": "flash",
+          "vfx": "",
+          "vfxTarget": ""
+        },
+        {
+          "durationSec": 3.0,
+          "camera": {
+            "mode": "twoshot",
+            "target": "wei",
+            "target2": "flash",
+            "offset": [
+              0,
+              3.0,
+              6.0
+            ],
+            "lookOffset": [
+              0,
+              1.4,
+              0
+            ]
+          },
+          "actions": [
+            {
+              "char": "wei",
+              "anim": "sit",
+              "emotion": "neutral"
+            },
+            {
+              "char": "flash",
+              "anim": "idle",
+              "emotion": "smug"
+            }
+          ],
+          "speaker": "wei",
+          "dialogue": "Acceptable.",
+          "popup": "",
+          "popupTarget": "",
+          "vfx": "",
+          "vfxTarget": ""
+        },
+        {
+          "durationSec": 4.5,
+          "camera": {
+            "mode": "closeup",
+            "target": "wei",
+            "offset": [
+              0,
+              2.5,
+              4.0
+            ],
+            "lookOffset": [
+              0,
+              1.0,
+              0
+            ]
+          },
+          "actions": [
+            {
+              "char": "wei",
+              "anim": "point",
+              "emotion": "smug"
+            },
+            {
+              "char": "flash",
+              "anim": "shocked",
+              "emotion": "shocked"
+            }
+          ],
+          "speaker": "wei",
+          "dialogue": "Check.",
+          "popup": "\u26a1",
+          "popupTarget": "wei",
+          "vfx": "qi_burst",
+          "vfxTarget": "wei"
+        },
+        {
+          "durationSec": 3.5,
+          "camera": {
+            "mode": "closeup",
+            "target": "flash",
+            "offset": [
+              0,
+              2.0,
+              3.5
+            ],
+            "lookOffset": [
+              0,
+              1.2,
+              0
+            ]
+          },
+          "actions": [
+            {
+              "char": "flash",
+              "anim": "shocked",
+              "emotion": "shocked"
+            },
+            {
+              "char": "wei",
+              "anim": "idle",
+              "emotion": "smug"
+            }
+          ],
+          "speaker": "wei",
+          "dialogue": "Mate.",
+          "popup": "!",
+          "popupTarget": "flash",
+          "vfx": "sparks",
+          "vfxTarget": "flash"
+        },
+        {
+          "durationSec": 4.0,
+          "camera": {
+            "mode": "twoshot",
+            "target": "wei",
+            "target2": "flash",
+            "offset": [
+              0,
+              3.0,
+              6.0
+            ],
+            "lookOffset": [
+              0,
+              1.4,
+              0
+            ]
+          },
+          "actions": [
+            {
+              "char": "flash",
+              "anim": "idle",
+              "emotion": "angry"
+            },
+            {
+              "char": "wei",
+              "anim": "idle",
+              "emotion": "neutral"
+            }
+          ],
+          "speaker": "flash",
+          "dialogue": "You... you hustling me? Again! Double or nothing!",
+          "popup": "?",
+          "popupTarget": "flash",
+          "vfx": "",
+          "vfxTarget": ""
+        },
+        {
+          "durationSec": 3.0,
+          "camera": {
+            "mode": "closeup",
+            "target": "wei",
+            "offset": [
+              0,
+              2.0,
+              3.5
+            ],
+            "lookOffset": [
+              0,
+              1.2,
+              0
+            ]
+          },
+          "actions": [
+            {
+              "char": "wei",
+              "anim": "idle",
+              "emotion": "neutral"
+            }
+          ],
+          "speaker": "wei",
+          "dialogue": "Accepted.",
+          "popup": "",
+          "popupTarget": "",
+          "vfx": "",
+          "vfxTarget": ""
+        },
+        {
+          "durationSec": 4.0,
+          "camera": {
+            "mode": "crane",
+            "target": "wei",
+            "offset": [
+              0,
+              5.0,
+              9.0
+            ],
+            "lookOffset": [
+              0,
+              1.0,
+              0
+            ]
+          },
+          "actions": [
+            {
+              "char": "wei",
+              "anim": "sit",
+              "emotion": "neutral"
+            },
+            {
+              "char": "flash",
+              "anim": "idle",
+              "emotion": "angry"
+            }
+          ],
+          "speaker": "narrator",
+          "dialogue": "Two hours later, Flash had run out of money. New Yorkers were a proud, arrogant people. They could not take him.",
+          "popup": "",
+          "popupTarget": "",
+          "vfx": "",
+          "vfxTarget": ""
+        }
+      ]
+    },
+    {
+      "title": "The Alchemy Shop",
+      "world": "maple_street",
+      "props": [
+        {
+          "kind": "sign",
+          "text": "CHALLENGE THE DISCIPLE",
+          "x": -4,
+          "y": 2.8,
+          "z": -2,
+          "color": "#1a1a1a",
+          "textColor": "#ffffff",
+          "w": 4.2,
+          "h": 1.2
+        },
+        {
+          "kind": "sign",
+          "text": "STARBUCKS COFFEE",
+          "x": 8,
+          "y": 3.0,
+          "z": -8,
+          "color": "#14532d",
+          "textColor": "#ffffff",
+          "w": 3.8,
+          "h": 1.2
+        },
+        {
+          "kind": "table",
+          "x": -4,
+          "y": 0.6,
+          "z": -1,
+          "color": "#5c4033",
+          "w": 1.8,
+          "h": 0.6
+        }
+      ],
+      "characters": [
+        {
+          "id": "wei",
+          "name": "Wei",
+          "isDog": false,
+          "shirtColor": "#1e4a8a",
+          "pantsColor": "#1e3a6e",
+          "skinColor": "#f1c27d",
+          "hairColor": "#111827",
+          "headbandColor": "#4a90d9",
+          "prop": "none",
+          "leashTo": "",
+          "voice": "am_eric",
+          "x": -4,
+          "z": -2,
+          "rotY": 0
+        },
+        {
+          "id": "teen",
+          "name": "Teen",
+          "isDog": false,
+          "shirtColor": "#ff69b4",
+          "pantsColor": "#4444ff",
+          "skinColor": "#f1c27d",
+          "hairColor": "#ffd700",
+          "headbandColor": "",
+          "prop": "none",
+          "leashTo": "",
+          "voice": "af_jessica",
+          "x": -2,
+          "z": -3,
+          "rotY": 3.14
+        }
+      ],
+      "beats": [
+        {
+          "durationSec": 3.5,
+          "camera": {
+            "mode": "crane",
+            "target": "wei",
+            "offset": [
+              0,
+              5.0,
+              9.0
+            ],
+            "lookOffset": [
+              0,
+              1.0,
+              0
+            ]
+          },
+          "actions": [
+            {
+              "char": "wei",
+              "anim": "sit",
+              "emotion": "neutral"
+            },
+            {
+              "char": "teen",
+              "anim": "idle",
+              "emotion": "happy"
+            }
+          ],
+          "speaker": "narrator",
+          "dialogue": "The sun set. The smog turned bruised purple. And the line at Wei's chess table stretched longer than the Azure Mountain staircase.",
+          "popup": "",
+          "popupTarget": "",
+          "vfx": "",
+          "vfxTarget": ""
+        },
+        {
+          "durationSec": 3.5,
+          "camera": {
+            "mode": "twoshot",
+            "target": "wei",
+            "target2": "teen",
+            "offset": [
+              0,
+              3.0,
+              6.0
+            ],
+            "lookOffset": [
+              0,
+              1.4,
+              0
+            ]
+          },
+          "actions": [
+            {
+              "char": "teen",
+              "anim": "idle",
+              "emotion": "happy"
+            },
+            {
+              "char": "wei",
+              "anim": "idle",
+              "emotion": "neutral"
+            }
+          ],
+          "speaker": "teen",
+          "dialogue": "You're amazing! Are you a Grandmaster?",
+          "popup": "?",
+          "popupTarget": "teen",
+          "vfx": "",
+          "vfxTarget": ""
+        },
+        {
+          "durationSec": 3.5,
+          "camera": {
+            "mode": "ots",
+            "target": "teen",
+            "overTarget": "teen",
+            "offset": [
+              2,
+              2.5,
+              5.0
+            ],
+            "lookOffset": [
+              0,
+              1.4,
+              0
+            ]
+          },
+          "actions": [
+            {
+              "char": "wei",
+              "anim": "idle",
+              "emotion": "neutral"
+            },
+            {
+              "char": "teen",
+              "anim": "idle",
+              "emotion": "shocked"
+            }
+          ],
+          "speaker": "wei",
+          "dialogue": "I am merely an Outer Disciple. In my sect, I am ranked 4,392.",
+          "popup": "4,392!",
+          "popupTarget": "wei",
+          "vfx": "",
+          "vfxTarget": ""
+        },
+        {
+          "durationSec": 3.0,
+          "camera": {
+            "mode": "closeup",
+            "target": "wei",
+            "offset": [
+              0,
+              2.0,
+              3.5
+            ],
+            "lookOffset": [
+              0,
+              1.2,
+              0
+            ]
+          },
+          "actions": [
+            {
+              "char": "wei",
+              "anim": "idle",
+              "emotion": "neutral"
+            }
+          ],
+          "speaker": "wei",
+          "isThought": true,
+          "dialogue": "That is enough. The Disciple must rest.",
+          "popup": "",
+          "popupTarget": "",
+          "vfx": "",
+          "vfxTarget": ""
+        },
+        {
+          "durationSec": 3.0,
+          "camera": {
+            "mode": "follow",
+            "target": "wei",
+            "offset": [
+              0,
+              3.0,
+              6.0
+            ],
+            "lookOffset": [
+              0,
+              1.4,
+              0
+            ]
+          },
+          "actions": [
+            {
+              "char": "wei",
+              "moveTo": [
+                4,
+                -6
+              ],
+              "anim": "walk",
+              "emotion": "neutral"
+            }
+          ],
+          "speaker": "wei",
+          "dialogue": "If the Dao wills it.",
+          "popup": "",
+          "popupTarget": "",
+          "vfx": "",
+          "vfxTarget": ""
+        },
+        {
+          "durationSec": 4.0,
+          "camera": {
+            "mode": "follow",
+            "target": "wei",
+            "offset": [
+              0,
+              3.5,
+              7.0
+            ],
+            "lookOffset": [
+              0,
+              1.4,
+              0
+            ]
+          },
+          "actions": [
+            {
+              "char": "wei",
+              "moveTo": [
+                8,
+                -8
+              ],
+              "anim": "walk",
+              "emotion": "neutral"
+            }
+          ],
+          "speaker": "narrator",
+          "dialogue": "He walked out of the park with money in his sleeve, hunger in his belly, and spotted a green mermaid across the street.",
+          "popup": "",
+          "popupTarget": "",
+          "vfx": "",
+          "vfxTarget": ""
+        },
+        {
+          "durationSec": 4.0,
+          "camera": {
+            "mode": "closeup",
+            "target": "wei",
+            "offset": [
+              0,
+              2.0,
+              3.5
+            ],
+            "lookOffset": [
+              0,
+              1.2,
+              0
+            ]
+          },
+          "actions": [
+            {
+              "char": "wei",
+              "anim": "idle",
+              "emotion": "happy"
+            }
+          ],
+          "speaker": "wei",
+          "isThought": true,
+          "dialogue": "Alchemy. They are brewing potions. Finally. A trade I understand.",
+          "popup": "\u2697\ufe0f",
+          "popupTarget": "wei",
+          "vfx": "qi_burst",
+          "vfxTarget": "wei"
+        }
+      ]
+    }
+  ],
+  "id": "the_park_a_desolate_realm_180156",
+  "savedAt": 1797897716.8205059
+}

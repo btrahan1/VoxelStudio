@@ -1,0 +1,1101 @@
+{
+    "title":  "The Boy Who Woke Up Wrong",
+    "musicTrack":  "adventure_fantasy",
+    "scenes":  [
+                   {
+                       "title":  "Chickens and Consequences",
+                       "world":  "farmstead",
+                       "props":  [
+                                     {
+                                         "kind":  "sign",
+                                         "text":  "WILLOW CREEK FARM",
+                                         "x":  -6,
+                                         "y":  3.0,
+                                         "z":  -8,
+                                         "color":  "#5c3a1e",
+                                         "textColor":  "#f5deb3",
+                                         "w":  4.2,
+                                         "h":  1.2
+                                     },
+                                     {
+                                         "kind":  "box",
+                                         "text":  "",
+                                         "x":  4,
+                                         "y":  0.5,
+                                         "z":  -3,
+                                         "color":  "#8B4513",
+                                         "w":  2,
+                                         "h":  1,
+                                         "d":  1.5
+                                     },
+                                     {
+                                         "kind":  "box",
+                                         "text":  "",
+                                         "x":  7,
+                                         "y":  0.4,
+                                         "z":  2,
+                                         "color":  "#6b4226",
+                                         "w":  1.5,
+                                         "h":  0.8,
+                                         "d":  1.5
+                                     }
+                                 ],
+                       "characters":  [
+                                          {
+                                              "id":  "rowan",
+                                              "name":  "Rowan",
+                                              "isDog":  false,
+                                              "shirtColor":  "#4a7c3f",
+                                              "pantsColor":  "#8B6914",
+                                              "skinColor":  "#f1c27d",
+                                              "hairColor":  "#c4a35a",
+                                              "headbandColor":  "",
+                                              "prop":  "none",
+                                              "voice":  "am_liam",
+                                              "x":  -2,
+                                              "z":  0,
+                                              "rotY":  1.57,
+                                              "beard":  "none",
+                                              "hat":  "none",
+                                              "glasses":  false,
+                                              "backpack":  false,
+                                              "hasCape":  false
+                                          },
+                                          {
+                                              "id":  "gareth",
+                                              "name":  "Gareth",
+                                              "isDog":  false,
+                                              "shirtColor":  "#5c3a1e",
+                                              "pantsColor":  "#3d2b1f",
+                                              "skinColor":  "#e8be6c",
+                                              "hairColor":  "#2c2c2c",
+                                              "headbandColor":  "",
+                                              "prop":  "none",
+                                              "voice":  "am_fenrir",
+                                              "x":  3,
+                                              "z":  -2,
+                                              "rotY":  -1.57,
+                                              "beard":  "long",
+                                              "hat":  "none",
+                                              "glasses":  false,
+                                              "backpack":  false,
+                                              "hasCape":  false
+                                          },
+                                          {
+                                              "id":  "goat",
+                                              "name":  "Goat",
+                                              "isDog":  false,
+                                              "shirtColor":  "#8B7355",
+                                              "pantsColor":  "#8B7355",
+                                              "skinColor":  "#8B7355",
+                                              "hairColor":  "#6b4226",
+                                              "headbandColor":  "",
+                                              "prop":  "none",
+                                              "voice":  "af_sky",
+                                              "x":  0,
+                                              "z":  -6,
+                                              "rotY":  0,
+                                              "beard":  "none",
+                                              "hat":  "none",
+                                              "glasses":  false,
+                                              "backpack":  false,
+                                              "hasCape":  false
+                                          }
+                                      ],
+                       "beats":  [
+                                     {
+                                         "durationSec":  4.5,
+                                         "camera":  {
+                                                        "mode":  "crane",
+                                                        "target":  "rowan",
+                                                        "offset":  [
+                                                                       0,
+                                                                       5.0,
+                                                                       8.0
+                                                                   ],
+                                                        "lookOffset":  [
+                                                                           0,
+                                                                           1.0,
+                                                                           0
+                                                                       ]
+                                                    },
+                                         "actions":  [
+                                                         {
+                                                             "char":  "rowan",
+                                                             "anim":  "idle",
+                                                             "emotion":  "shocked"
+                                                         },
+                                                         {
+                                                             "char":  "gareth",
+                                                             "anim":  "walk",
+                                                             "moveTo":  [
+                                                                            0,
+                                                                            -1
+                                                                        ],
+                                                             "lookAt":  [
+                                                                            -2,
+                                                                            0
+                                                                        ]
+                                                         },
+                                                         {
+                                                             "char":  "goat",
+                                                             "anim":  "idle",
+                                                             "emotion":  "neutral"
+                                                         }
+                                                     ],
+                                         "speaker":  "narrator",
+                                         "dialogue":  "Daniel Reyes died under a ceiling fan. He woke up in a barn, twelve years old, with a rope burn on his palm and a goat on the roof.",
+                                         "popup":  "?!",
+                                         "popupTarget":  "rowan",
+                                         "vfx":  "",
+                                         "vfxTarget":  "rowan",
+                                         "lighting":  "golden"
+                                     },
+                                     {
+                                         "durationSec":  3.8,
+                                         "camera":  {
+                                                        "mode":  "ots",
+                                                        "target":  "gareth",
+                                                        "overTarget":  "rowan",
+                                                        "offset":  [
+                                                                       0,
+                                                                       2.5,
+                                                                       5.0
+                                                                   ],
+                                                        "lookOffset":  [
+                                                                           0,
+                                                                           1.4,
+                                                                           0
+                                                                       ]
+                                                    },
+                                         "actions":  [
+                                                         {
+                                                             "char":  "gareth",
+                                                             "anim":  "point",
+                                                             "emotion":  "angry",
+                                                             "moveTo":  [
+                                                                            -1,
+                                                                            -1
+                                                                        ]
+                                                         },
+                                                         {
+                                                             "char":  "rowan",
+                                                             "anim":  "idle",
+                                                             "emotion":  "shocked"
+                                                         }
+                                                     ],
+                                         "speaker":  "gareth",
+                                         "dialogue":  "Rowan! Rowan, if the goats are loose again, I swear on my father\u0027s shovel—",
+                                         "popup":  "",
+                                         "popupTarget":  "",
+                                         "vfx":  "",
+                                         "vfxTarget":  "",
+                                         "lighting":  "normal"
+                                     },
+                                     {
+                                         "durationSec":  3.2,
+                                         "camera":  {
+                                                        "mode":  "closeup",
+                                                        "target":  "rowan",
+                                                        "offset":  [
+                                                                       0,
+                                                                       1.5,
+                                                                       3.5
+                                                                   ],
+                                                        "lookOffset":  [
+                                                                           0,
+                                                                           1.2,
+                                                                           0
+                                                                       ]
+                                                    },
+                                         "actions":  [
+                                                         {
+                                                             "char":  "rowan",
+                                                             "anim":  "idle",
+                                                             "emotion":  "neutral",
+                                                             "lookAt":  [
+                                                                            0,
+                                                                            -6
+                                                                        ]
+                                                         }
+                                                     ],
+                                         "speaker":  "rowan",
+                                         "isThought":  true,
+                                         "dialogue":  "Say nothing. Figure it out later. That\u0027s the plan.",
+                                         "popup":  "🧠",
+                                         "popupTarget":  "rowan",
+                                         "vfx":  "",
+                                         "vfxTarget":  "",
+                                         "lighting":  "normal"
+                                     },
+                                     {
+                                         "durationSec":  3.5,
+                                         "camera":  {
+                                                        "mode":  "twoshot",
+                                                        "target":  "gareth",
+                                                        "target2":  "rowan",
+                                                        "offset":  [
+                                                                       0,
+                                                                       2.0,
+                                                                       6.0
+                                                                   ],
+                                                        "lookOffset":  [
+                                                                           0,
+                                                                           1.4,
+                                                                           0
+                                                                       ]
+                                                    },
+                                         "actions":  [
+                                                         {
+                                                             "char":  "gareth",
+                                                             "anim":  "point",
+                                                             "emotion":  "angry",
+                                                             "moveTo":  [
+                                                                            0,
+                                                                            -3
+                                                                        ]
+                                                         },
+                                                         {
+                                                             "char":  "rowan",
+                                                             "anim":  "idle",
+                                                             "emotion":  "shocked",
+                                                             "lookAt":  [
+                                                                            0,
+                                                                            -6
+                                                                        ]
+                                                         }
+                                                     ],
+                                         "speaker":  "gareth",
+                                         "dialogue":  "The goats are NOT fine. One of them is on the roof.",
+                                         "popup":  "⬆",
+                                         "popupTarget":  "rowan",
+                                         "vfx":  "",
+                                         "vfxTarget":  "",
+                                         "lighting":  "normal"
+                                     },
+                                     {
+                                         "durationSec":  3.0,
+                                         "camera":  {
+                                                        "mode":  "follow",
+                                                        "target":  "goat",
+                                                        "offset":  [
+                                                                       0,
+                                                                       2.0,
+                                                                       4.0
+                                                                   ],
+                                                        "lookOffset":  [
+                                                                           0,
+                                                                           1.0,
+                                                                           0
+                                                                       ]
+                                                    },
+                                         "actions":  [
+                                                         {
+                                                             "char":  "goat",
+                                                             "anim":  "idle",
+                                                             "emotion":  "happy"
+                                                         }
+                                                     ],
+                                         "speaker":  "narrator",
+                                         "dialogue":  "The goat was deeply unbothered. It had found better real estate than most villagers.",
+                                         "popup":  "😎",
+                                         "popupTarget":  "goat",
+                                         "vfx":  "",
+                                         "vfxTarget":  "",
+                                         "lighting":  "normal"
+                                     },
+                                     {
+                                         "durationSec":  3.5,
+                                         "camera":  {
+                                                        "mode":  "ots",
+                                                        "target":  "gareth",
+                                                        "overTarget":  "rowan",
+                                                        "offset":  [
+                                                                       0,
+                                                                       2.5,
+                                                                       5.0
+                                                                   ],
+                                                        "lookOffset":  [
+                                                                           0,
+                                                                           1.4,
+                                                                           0
+                                                                       ]
+                                                    },
+                                         "actions":  [
+                                                         {
+                                                             "char":  "gareth",
+                                                             "anim":  "walk",
+                                                             "moveTo":  [
+                                                                            -2,
+                                                                            0
+                                                                        ],
+                                                             "emotion":  "angry"
+                                                         },
+                                                         {
+                                                             "char":  "rowan",
+                                                             "anim":  "walk",
+                                                             "moveTo":  [
+                                                                            -4,
+                                                                            2
+                                                                        ],
+                                                             "emotion":  "neutral"
+                                                         }
+                                                     ],
+                                         "speaker":  "gareth",
+                                         "dialogue":  "Rowan. The west fence. Leaked again overnight. I told you twice.",
+                                         "popup":  "😤",
+                                         "popupTarget":  "gareth",
+                                         "vfx":  "",
+                                         "vfxTarget":  "",
+                                         "lighting":  "normal"
+                                     },
+                                     {
+                                         "durationSec":  3.0,
+                                         "camera":  {
+                                                        "mode":  "closeup",
+                                                        "target":  "rowan",
+                                                        "offset":  [
+                                                                       0,
+                                                                       1.5,
+                                                                       3.0
+                                                                   ],
+                                                        "lookOffset":  [
+                                                                           0,
+                                                                           1.2,
+                                                                           0
+                                                                       ]
+                                                    },
+                                         "actions":  [
+                                                         {
+                                                             "char":  "rowan",
+                                                             "anim":  "idle",
+                                                             "emotion":  "neutral"
+                                                         }
+                                                     ],
+                                         "speaker":  "rowan",
+                                         "isThought":  true,
+                                         "dialogue":  "\u0027I told you twice\u0027 was the rhythm of my new life. Told twice. Told three times. Told while being told. The village calls me Dozing Rowan.",
+                                         "popup":  "😩",
+                                         "popupTarget":  "rowan",
+                                         "vfx":  "",
+                                         "vfxTarget":  "",
+                                         "lighting":  "normal"
+                                     }
+                                 ]
+                   },
+                   {
+                       "title":  "The Listening Stone",
+                       "world":  "farmstead",
+                       "props":  [
+                                     {
+                                         "kind":  "sign",
+                                         "text":  "LISTENING STONE",
+                                         "x":  0,
+                                         "y":  2.2,
+                                         "z":  -5,
+                                         "color":  "#4a4a4a",
+                                         "textColor":  "#ffd700",
+                                         "w":  3.5,
+                                         "h":  1.0
+                                     },
+                                     {
+                                         "kind":  "box",
+                                         "text":  "",
+                                         "x":  0,
+                                         "y":  0.8,
+                                         "z":  -5,
+                                         "color":  "#696969",
+                                         "w":  2.5,
+                                         "h":  1.6,
+                                         "d":  2.0
+                                     },
+                                     {
+                                         "kind":  "box",
+                                         "text":  "",
+                                         "x":  -8,
+                                         "y":  0.3,
+                                         "z":  4,
+                                         "color":  "#2d5a27",
+                                         "w":  4,
+                                         "h":  0.6,
+                                         "d":  8
+                                     }
+                                 ],
+                       "characters":  [
+                                          {
+                                              "id":  "rowan",
+                                              "name":  "Rowan",
+                                              "isDog":  false,
+                                              "shirtColor":  "#4a7c3f",
+                                              "pantsColor":  "#8B6914",
+                                              "skinColor":  "#f1c27d",
+                                              "hairColor":  "#c4a35a",
+                                              "headbandColor":  "",
+                                              "prop":  "none",
+                                              "voice":  "am_liam",
+                                              "x":  0,
+                                              "z":  2,
+                                              "rotY":  3.14,
+                                              "beard":  "none",
+                                              "hat":  "none",
+                                              "glasses":  false,
+                                              "backpack":  false,
+                                              "hasCape":  false
+                                          },
+                                          {
+                                              "id":  "elene",
+                                              "name":  "Elene",
+                                              "isDog":  false,
+                                              "shirtColor":  "#6b4c7a",
+                                              "pantsColor":  "#3d2b4f",
+                                              "skinColor":  "#f1c27d",
+                                              "hairColor":  "#4a3728",
+                                              "headbandColor":  "",
+                                              "prop":  "none",
+                                              "voice":  "af_nicole",
+                                              "x":  -6,
+                                              "z":  0,
+                                              "rotY":  1.57,
+                                              "beard":  "none",
+                                              "hat":  "none",
+                                              "glasses":  false,
+                                              "backpack":  false,
+                                              "hasCape":  false
+                                          }
+                                      ],
+                       "beats":  [
+                                     {
+                                         "durationSec":  4.0,
+                                         "camera":  {
+                                                        "mode":  "crane",
+                                                        "target":  "rowan",
+                                                        "offset":  [
+                                                                       0,
+                                                                       6.0,
+                                                                       10.0
+                                                                   ],
+                                                        "lookOffset":  [
+                                                                           0,
+                                                                           1.0,
+                                                                           0
+                                                                       ]
+                                                    },
+                                         "actions":  [
+                                                         {
+                                                             "char":  "rowan",
+                                                             "anim":  "walk",
+                                                             "moveTo":  [
+                                                                            0,
+                                                                            -3
+                                                                        ],
+                                                             "emotion":  "neutral"
+                                                         },
+                                                         {
+                                                             "char":  "elene",
+                                                             "anim":  "idle",
+                                                             "emotion":  "happy"
+                                                         }
+                                                     ],
+                                         "speaker":  "narrator",
+                                         "dialogue":  "His mother Elene believed in him. Quietly. Stubbornly. The way bedrock believes in mountains.",
+                                         "popup":  "",
+                                         "popupTarget":  "",
+                                         "vfx":  "",
+                                         "vfxTarget":  "",
+                                         "lighting":  "golden"
+                                     },
+                                     {
+                                         "durationSec":  3.5,
+                                         "camera":  {
+                                                        "mode":  "twoshot",
+                                                        "target":  "elene",
+                                                        "target2":  "rowan",
+                                                        "offset":  [
+                                                                       0,
+                                                                       2.0,
+                                                                       5.5
+                                                                   ],
+                                                        "lookOffset":  [
+                                                                           0,
+                                                                           1.4,
+                                                                           0
+                                                                       ]
+                                                    },
+                                         "actions":  [
+                                                         {
+                                                             "char":  "elene",
+                                                             "anim":  "walk",
+                                                             "moveTo":  [
+                                                                            -2,
+                                                                            0
+                                                                        ],
+                                                             "emotion":  "happy"
+                                                         },
+                                                         {
+                                                             "char":  "rowan",
+                                                             "anim":  "sit",
+                                                             "emotion":  "neutral",
+                                                             "moveTo":  [
+                                                                            0,
+                                                                            -4
+                                                                        ]
+                                                         }
+                                                     ],
+                                         "speaker":  "elene",
+                                         "dialogue":  "Half from a standing start is still movement, Rowan. Your father notices. He just doesn\u0027t know how to say it yet.",
+                                         "popup":  "❤",
+                                         "popupTarget":  "elene",
+                                         "vfx":  "",
+                                         "vfxTarget":  "",
+                                         "lighting":  "golden"
+                                     },
+                                     {
+                                         "durationSec":  3.5,
+                                         "camera":  {
+                                                        "mode":  "follow",
+                                                        "target":  "rowan",
+                                                        "offset":  [
+                                                                       0,
+                                                                       2.0,
+                                                                       5.0
+                                                                   ],
+                                                        "lookOffset":  [
+                                                                           0,
+                                                                           1.0,
+                                                                           0
+                                                                       ]
+                                                    },
+                                         "actions":  [
+                                                         {
+                                                             "char":  "rowan",
+                                                             "anim":  "walk",
+                                                             "moveTo":  [
+                                                                            0,
+                                                                            -5
+                                                                        ],
+                                                             "emotion":  "angry"
+                                                         }
+                                                     ],
+                                         "speaker":  "rowan",
+                                         "isThought":  true,
+                                         "dialogue":  "I\u0027m angry at the goats, at Gareth, at the village, at the ceiling fan I left behind. I wish I could just get things done.",
+                                         "popup":  "😤",
+                                         "popupTarget":  "rowan",
+                                         "vfx":  "",
+                                         "vfxTarget":  "",
+                                         "lighting":  "normal"
+                                     },
+                                     {
+                                         "durationSec":  4.0,
+                                         "camera":  {
+                                                        "mode":  "closeup",
+                                                        "target":  "rowan",
+                                                        "offset":  [
+                                                                       0,
+                                                                       1.5,
+                                                                       3.0
+                                                                   ],
+                                                        "lookOffset":  [
+                                                                           0,
+                                                                           1.2,
+                                                                           0
+                                                                       ]
+                                                    },
+                                         "actions":  [
+                                                         {
+                                                             "char":  "rowan",
+                                                             "anim":  "sit",
+                                                             "emotion":  "shocked",
+                                                             "moveTo":  [
+                                                                            0,
+                                                                            -5
+                                                                        ]
+                                                         }
+                                                     ],
+                                         "speaker":  "rowan",
+                                         "dialogue":  "What—what is that?",
+                                         "popup":  "!",
+                                         "popupTarget":  "rowan",
+                                         "vfx":  "qi_burst",
+                                         "vfxTarget":  "rowan",
+                                         "lighting":  "golden"
+                                     },
+                                     {
+                                         "durationSec":  4.5,
+                                         "camera":  {
+                                                        "mode":  "orbit",
+                                                        "target":  "rowan",
+                                                        "offset":  [
+                                                                       0,
+                                                                       3.0,
+                                                                       6.0
+                                                                   ],
+                                                        "lookOffset":  [
+                                                                           0,
+                                                                           1.0,
+                                                                           0
+                                                                       ]
+                                                    },
+                                         "actions":  [
+                                                         {
+                                                             "char":  "rowan",
+                                                             "anim":  "sit",
+                                                             "emotion":  "shocked"
+                                                         }
+                                                     ],
+                                         "speaker":  "narrator",
+                                         "dialogue":  "A warmth at the base of his spine. Golden. Humming. Like a kettle far away that had finally boiled. The Listening Stone hummed under him like a struck bell.",
+                                         "popup":  "✨",
+                                         "popupTarget":  "rowan",
+                                         "vfx":  "qi_burst",
+                                         "vfxTarget":  "rowan",
+                                         "lighting":  "golden"
+                                     },
+                                     {
+                                         "durationSec":  4.0,
+                                         "camera":  {
+                                                        "mode":  "closeup",
+                                                        "target":  "rowan",
+                                                        "offset":  [
+                                                                       0,
+                                                                       1.5,
+                                                                       3.5
+                                                                   ],
+                                                        "lookOffset":  [
+                                                                           0,
+                                                                           1.2,
+                                                                           0
+                                                                       ]
+                                                    },
+                                         "actions":  [
+                                                         {
+                                                             "char":  "rowan",
+                                                             "anim":  "idle",
+                                                             "emotion":  "smug"
+                                                         }
+                                                     ],
+                                         "speaker":  "rowan",
+                                         "isThought":  true,
+                                         "dialogue":  "I\u0027ll call it ki. Because the old earth-man in my head read too many novels, and because it fit.",
+                                         "popup":  "📖",
+                                         "popupTarget":  "rowan",
+                                         "vfx":  "qi_burst",
+                                         "vfxTarget":  "rowan",
+                                         "lighting":  "golden"
+                                     },
+                                     {
+                                         "durationSec":  3.5,
+                                         "camera":  {
+                                                        "mode":  "twoshot",
+                                                        "target":  "gareth",
+                                                        "target2":  "rowan",
+                                                        "offset":  [
+                                                                       0,
+                                                                       2.0,
+                                                                       5.5
+                                                                   ],
+                                                        "lookOffset":  [
+                                                                           0,
+                                                                           1.4,
+                                                                           0
+                                                                       ]
+                                                    },
+                                         "actions":  [
+                                                         {
+                                                             "char":  "gareth",
+                                                             "anim":  "walk",
+                                                             "moveTo":  [
+                                                                            2,
+                                                                            -2
+                                                                        ],
+                                                             "emotion":  "shocked"
+                                                         },
+                                                         {
+                                                             "char":  "rowan",
+                                                             "anim":  "idle",
+                                                             "emotion":  "smug"
+                                                         }
+                                                     ],
+                                         "speaker":  "gareth",
+                                         "dialogue":  "Good morning, Father. The west fence. I finished it.",
+                                         "popup":  "",
+                                         "popupTarget":  "",
+                                         "vfx":  "",
+                                         "vfxTarget":  "",
+                                         "lighting":  "golden"
+                                     }
+                                 ]
+                   },
+                   {
+                       "title":  "The Tax Collector",
+                       "world":  "farmstead",
+                       "props":  [
+                                     {
+                                         "kind":  "sign",
+                                         "text":  "WILLOW CREEK FARM",
+                                         "x":  -6,
+                                         "y":  3.0,
+                                         "z":  -8,
+                                         "color":  "#5c3a1e",
+                                         "textColor":  "#f5deb3",
+                                         "w":  4.2,
+                                         "h":  1.2
+                                     },
+                                     {
+                                         "kind":  "sign",
+                                         "text":  "TAX: 200 CROWNS DUE",
+                                         "x":  5,
+                                         "y":  2.8,
+                                         "z":  -2,
+                                         "color":  "#8B0000",
+                                         "textColor":  "#ffd700",
+                                         "w":  3.8,
+                                         "h":  1.1
+                                     },
+                                     {
+                                         "kind":  "box",
+                                         "text":  "",
+                                         "x":  3,
+                                         "y":  0.6,
+                                         "z":  0,
+                                         "color":  "#4a3728",
+                                         "w":  3,
+                                         "h":  1.2,
+                                         "d":  2
+                                     }
+                                 ],
+                       "characters":  [
+                                          {
+                                              "id":  "rowan",
+                                              "name":  "Rowan",
+                                              "isDog":  false,
+                                              "shirtColor":  "#4a7c3f",
+                                              "pantsColor":  "#8B6914",
+                                              "skinColor":  "#f1c27d",
+                                              "hairColor":  "#c4a35a",
+                                              "headbandColor":  "",
+                                              "prop":  "none",
+                                              "voice":  "am_liam",
+                                              "x":  -3,
+                                              "z":  0,
+                                              "rotY":  1.57,
+                                              "beard":  "none",
+                                              "hat":  "none",
+                                              "glasses":  false,
+                                              "backpack":  false,
+                                              "hasCape":  false
+                                          },
+                                          {
+                                              "id":  "gareth",
+                                              "name":  "Gareth",
+                                              "isDog":  false,
+                                              "shirtColor":  "#5c3a1e",
+                                              "pantsColor":  "#3d2b1f",
+                                              "skinColor":  "#e8be6c",
+                                              "hairColor":  "#2c2c2c",
+                                              "headbandColor":  "",
+                                              "prop":  "none",
+                                              "voice":  "am_fenrir",
+                                              "x":  -5,
+                                              "z":  -2,
+                                              "rotY":  1.57,
+                                              "beard":  "long",
+                                              "hat":  "none",
+                                              "glasses":  false,
+                                              "backpack":  false,
+                                              "hasCape":  false
+                                          },
+                                          {
+                                              "id":  "varn",
+                                              "name":  "Varn",
+                                              "isDog":  false,
+                                              "shirtColor":  "#4b0082",
+                                              "pantsColor":  "#1a1a2e",
+                                              "skinColor":  "#f5deb3",
+                                              "hairColor":  "#0a0a0a",
+                                              "headbandColor":  "",
+                                              "prop":  "scroll",
+                                              "voice":  "am_echo",
+                                              "x":  4,
+                                              "z":  0,
+                                              "rotY":  -1.57,
+                                              "beard":  "short",
+                                              "hat":  "none",
+                                              "glasses":  false,
+                                              "backpack":  false,
+                                              "hasCape":  true
+                                          }
+                                      ],
+                       "beats":  [
+                                     {
+                                         "durationSec":  4.0,
+                                         "camera":  {
+                                                        "mode":  "crane",
+                                                        "target":  "varn",
+                                                        "offset":  [
+                                                                       0,
+                                                                       4.0,
+                                                                       8.0
+                                                                   ],
+                                                        "lookOffset":  [
+                                                                           0,
+                                                                           1.5,
+                                                                           0
+                                                                       ]
+                                                    },
+                                         "actions":  [
+                                                         {
+                                                             "char":  "varn",
+                                                             "anim":  "walk",
+                                                             "moveTo":  [
+                                                                            0,
+                                                                            0
+                                                                        ],
+                                                             "emotion":  "smug"
+                                                         },
+                                                         {
+                                                             "char":  "gareth",
+                                                             "anim":  "idle",
+                                                             "emotion":  "angry"
+                                                         },
+                                                         {
+                                                             "char":  "rowan",
+                                                             "anim":  "walk",
+                                                             "moveTo":  [
+                                                                            -1,
+                                                                            0
+                                                                        ],
+                                                             "emotion":  "neutral"
+                                                         }
+                                                     ],
+                                         "speaker":  "narrator",
+                                         "dialogue":  "Then the wagon came. Varn arrived with the smell of the city on him—tall, gaunt, and smiling like a closed door.",
+                                         "popup":  "💰",
+                                         "popupTarget":  "varn",
+                                         "vfx":  "",
+                                         "vfxTarget":  "",
+                                         "lighting":  "normal"
+                                     },
+                                     {
+                                         "durationSec":  4.0,
+                                         "camera":  {
+                                                        "mode":  "ots",
+                                                        "target":  "varn",
+                                                        "overTarget":  "gareth",
+                                                        "offset":  [
+                                                                       0,
+                                                                       2.5,
+                                                                       5.0
+                                                                   ],
+                                                        "lookOffset":  [
+                                                                           0,
+                                                                           1.4,
+                                                                           0
+                                                                       ]
+                                                    },
+                                         "actions":  [
+                                                         {
+                                                             "char":  "varn",
+                                                             "anim":  "point",
+                                                             "emotion":  "smug",
+                                                             "moveTo":  [
+                                                                            0,
+                                                                            0
+                                                                        ]
+                                                         },
+                                                         {
+                                                             "char":  "gareth",
+                                                             "anim":  "idle",
+                                                             "emotion":  "angry"
+                                                         }
+                                                     ],
+                                         "speaker":  "varn",
+                                         "dialogue":  "The tax is owed. Two hundred crowns. Or the deed. The county prefers deeds. Deeds are permanent.",
+                                         "popup":  "📜",
+                                         "popupTarget":  "varn",
+                                         "vfx":  "",
+                                         "vfxTarget":  "",
+                                         "lighting":  "normal"
+                                     },
+                                     {
+                                         "durationSec":  3.5,
+                                         "camera":  {
+                                                        "mode":  "twoshot",
+                                                        "target":  "gareth",
+                                                        "target2":  "varn",
+                                                        "offset":  [
+                                                                       0,
+                                                                       2.0,
+                                                                       5.5
+                                                                   ],
+                                                        "lookOffset":  [
+                                                                           0,
+                                                                           1.4,
+                                                                           0
+                                                                       ]
+                                                    },
+                                         "actions":  [
+                                                         {
+                                                             "char":  "gareth",
+                                                             "anim":  "idle",
+                                                             "emotion":  "angry"
+                                                         },
+                                                         {
+                                                             "char":  "varn",
+                                                             "anim":  "idle",
+                                                             "emotion":  "smug"
+                                                         }
+                                                     ],
+                                         "speaker":  "gareth",
+                                         "dialogue":  "The south field is dead. Ask anyone.",
+                                         "popup":  "",
+                                         "popupTarget":  "",
+                                         "vfx":  "",
+                                         "vfxTarget":  "",
+                                         "lighting":  "normal"
+                                     },
+                                     {
+                                         "durationSec":  3.0,
+                                         "camera":  {
+                                                        "mode":  "closeup",
+                                                        "target":  "varn",
+                                                        "offset":  [
+                                                                       0,
+                                                                       1.5,
+                                                                       3.0
+                                                                   ],
+                                                        "lookOffset":  [
+                                                                           0,
+                                                                           1.2,
+                                                                           0
+                                                                       ]
+                                                    },
+                                         "actions":  [
+                                                         {
+                                                             "char":  "varn",
+                                                             "anim":  "idle",
+                                                             "emotion":  "smug"
+                                                         }
+                                                     ],
+                                         "speaker":  "varn",
+                                         "dialogue":  "The county asks the ledger.",
+                                         "popup":  "😏",
+                                         "popupTarget":  "varn",
+                                         "vfx":  "",
+                                         "vfxTarget":  "",
+                                         "lighting":  "normal"
+                                     },
+                                     {
+                                         "durationSec":  4.5,
+                                         "camera":  {
+                                                        "mode":  "orbit",
+                                                        "target":  "rowan",
+                                                        "offset":  [
+                                                                       0,
+                                                                       3.5,
+                                                                       7.0
+                                                                   ],
+                                                        "lookOffset":  [
+                                                                           0,
+                                                                           1.0,
+                                                                           0
+                                                                       ]
+                                                    },
+                                         "actions":  [
+                                                         {
+                                                             "char":  "rowan",
+                                                             "anim":  "idle",
+                                                             "emotion":  "shocked",
+                                                             "moveTo":  [
+                                                                            0,
+                                                                            -4
+                                                                        ]
+                                                         }
+                                                     ],
+                                         "speaker":  "rowan",
+                                         "dialogue":  "Two hundred crowns. In advance. Paid from this harvest. And if your ledger ever comes down this road again, it will find the field even healthier—and a farm boy even stronger—than it does today.",
+                                         "popup":  "⚡",
+                                         "popupTarget":  "rowan",
+                                         "vfx":  "qi_burst",
+                                         "vfxTarget":  "rowan",
+                                         "lighting":  "golden"
+                                     },
+                                     {
+                                         "durationSec":  4.0,
+                                         "camera":  {
+                                                        "mode":  "twoshot",
+                                                        "target":  "gareth",
+                                                        "target2":  "rowan",
+                                                        "offset":  [
+                                                                       0,
+                                                                       2.0,
+                                                                       5.5
+                                                                   ],
+                                                        "lookOffset":  [
+                                                                           0,
+                                                                           1.4,
+                                                                           0
+                                                                       ]
+                                                    },
+                                         "actions":  [
+                                                         {
+                                                             "char":  "gareth",
+                                                             "anim":  "idle",
+                                                             "emotion":  "happy"
+                                                         },
+                                                         {
+                                                             "char":  "rowan",
+                                                             "anim":  "idle",
+                                                             "emotion":  "smug"
+                                                         }
+                                                     ],
+                                         "speaker":  "gareth",
+                                         "dialogue":  "I scolded you for ten years because I couldn\u0027t see what I was looking at. You were never lazy. You were waiting for something worth your strength. Welcome to the harvest, son.",
+                                         "popup":  "🤝",
+                                         "popupTarget":  "gareth",
+                                         "vfx":  "",
+                                         "vfxTarget":  "",
+                                         "lighting":  "golden"
+                                     },
+                                     {
+                                         "durationSec":  4.5,
+                                         "camera":  {
+                                                        "mode":  "crane",
+                                                        "target":  "rowan",
+                                                        "offset":  [
+                                                                       0,
+                                                                       5.0,
+                                                                       9.0
+                                                                   ],
+                                                        "lookOffset":  [
+                                                                           0,
+                                                                           1.0,
+                                                                           0
+                                                                       ]
+                                                    },
+                                         "actions":  [
+                                                         {
+                                                             "char":  "rowan",
+                                                             "anim":  "idle",
+                                                             "emotion":  "happy"
+                                                         },
+                                                         {
+                                                             "char":  "gareth",
+                                                             "anim":  "idle",
+                                                             "emotion":  "happy"
+                                                         }
+                                                     ],
+                                         "speaker":  "narrator",
+                                         "dialogue":  "And out in the dark, the goats—well-behaved, roofless, fed—pretended not to watch the farm boy who had woken up wrong, and turned out to be exactly, impossibly, right.",
+                                         "popup":  "🌟",
+                                         "popupTarget":  "rowan",
+                                         "vfx":  "qi_burst",
+                                         "vfxTarget":  "rowan",
+                                         "lighting":  "golden"
+                                     }
+                                 ]
+                   }
+               ],
+    "id":  "the_boy_who_woke_up_wrong_100321",
+    "savedAt":  1797955401.7785838
+}

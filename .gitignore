@@ -1,0 +1,9 @@
+﻿# Generated content
+cache/
+builds/
+storytime/
+worlds/
+series/
+__pycache__/
+*.pyc
+.qwen/

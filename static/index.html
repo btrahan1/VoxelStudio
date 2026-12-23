@@ -1,0 +1,3500 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VoxelStudio v2 — 3D Blocky Machinima</title>
+<style>
+  :root {
+    --bg: #0b0d15; --panel: #141726; --panel2: #1c2035; --border: #2a304d;
+    --ink: #eef1fa; --dim: #8c95b8; --accent: #38bdf8; --accent2: #a78bfa;
+    --ok: #34d399; --err: #f87171;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; background: var(--bg); color: var(--ink);
+    font-family: "Segoe UI", system-ui, sans-serif; overflow: hidden; }
+
+  .app { display: grid; grid-template-columns: 1fr 400px; grid-template-rows: 54px 1fr; height: 100vh; }
+  header {
+    grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between;
+    padding: 0 18px; background: var(--panel); border-bottom: 1px solid var(--border); gap: 10px;
+  }
+  .brand { font-size: 18px; font-weight: 700; letter-spacing: .4px; white-space: nowrap; }
+  .brand span { background: linear-gradient(90deg, var(--accent), var(--accent2)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .hdr-controls { display: flex; gap: 7px; align-items: center; flex-wrap: wrap; }
+
+  button, select, textarea, input {
+    font-family: inherit; font-size: 13px; color: var(--ink);
+    background: var(--panel2); border: 1px solid var(--border); border-radius: 9px; outline: none;
+  }
+  button { padding: 6px 12px; font-weight: 600; cursor: pointer; transition: .15s; }
+  button:hover:not(:disabled) { border-color: var(--accent); background: #242a44; }
+  button:disabled { opacity: .45; cursor: not-allowed; }
+  button.primary { background: linear-gradient(135deg, var(--accent), var(--accent2)); color: #090b12; border: none; }
+  button.rec { background: #dc2626; color: #fff; border: none; }
+  button.rec:hover:not(:disabled) { background: #ef4444; }
+  select { padding: 6px 9px; }
+
+  .stage-wrap {
+    position: relative; background: #070910; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; overflow: hidden; padding: 14px;
+  }
+  .canvas-box {
+    position: relative; width: 100%; max-width: 1120px; aspect-ratio: 16 / 9;
+    border-radius: 14px; overflow: hidden; border: 1px solid var(--border);
+    box-shadow: 0 18px 50px rgba(0,0,0,.55); background: #000;
+  }
+  #stageCanvas { width: 100%; height: 100%; display: block; }
+  .fade-veil {
+    position: absolute; inset: 0; background: #000; opacity: 0;
+    pointer-events: none; transition: opacity .35s ease;
+  }
+  .subtitle-bar {
+    position: absolute; bottom: 20px; left: 50%; transform: translateX(-50%);
+    max-width: 84%; padding: 8px 18px; border-radius: 10px;
+    background: rgba(8, 10, 18, 0.84); color: #fff; font-size: 18px; font-weight: 600;
+    text-align: center; text-shadow: 0 2px 6px #000; display: none; pointer-events: none;
+  }
+  .subtitle-bar.narrator { color: #fde68a; font-style: italic; border: 1px solid rgba(253,230,138,.28); }
+  .subtitle-bar.thought { color: #bae6fd; font-style: italic; border: 1px solid rgba(56,189,248,.32); }
+  .hud-badge {
+    position: absolute; top: 12px; left: 14px; padding: 4px 10px; border-radius: 999px;
+    background: rgba(10,12,20,.78); border: 1px solid rgba(255,255,255,.15);
+    font-size: 12px; color: var(--accent); pointer-events: none;
+  }
+  .rec-dot {
+    position: absolute; top: 12px; right: 14px; padding: 4px 10px; border-radius: 999px;
+    background: rgba(220,38,38,.9); color: #fff; font-size: 12px; font-weight: 700;
+    display: none; animation: blink 1s infinite;
+  }
+  @keyframes blink { 50% { opacity: .35; } }
+
+  .side {
+    background: var(--panel); border-left: 1px solid var(--border);
+    display: flex; flex-direction: column; overflow-y: auto; padding: 12px; gap: 10px;
+  }
+  .card { background: var(--panel2); border: 1px solid var(--border); border-radius: 12px; padding: 11px; }
+  .card h3 { font-size: 12px; text-transform: uppercase; letter-spacing: .6px; color: var(--dim); margin-bottom: 8px; }
+  .card textarea { width: 100%; min-height: 92px; padding: 8px; background: var(--bg); resize: vertical; }
+  .row { display: flex; gap: 7px; align-items: center; margin-top: 8px; flex-wrap: wrap; }
+  .tabs { display: flex; gap: 6px; margin-bottom: 8px; }
+  .tab { flex: 1; text-align: center; padding: 6px; font-size: 12px; border-radius: 8px; cursor: pointer; background: var(--bg); border: 1px solid var(--border); color: var(--dim); font-weight: 600; }
+  .tab.active { border-color: var(--accent); color: var(--ink); background: rgba(56,189,248,.14); }
+  .beat-list { display: flex; flex-direction: column; gap: 5px; max-height: 310px; overflow-y: auto; }
+  .scene-hdr { font-size: 11.5px; font-weight: 700; color: var(--accent2); padding: 4px 2px 2px; text-transform: uppercase; letter-spacing: .5px; }
+  .beat-item {
+    padding: 7px 9px; border-radius: 8px; background: var(--bg);
+    border: 1px solid var(--border); font-size: 12px;
+  }
+  .beat-item.active { border-color: var(--accent); background: rgba(56,189,248,.14); }
+  .beat-item .btop { display: flex; justify-content: space-between; color: var(--dim); font-size: 10.5px; margin-bottom: 2px; }
+  .dl-box { display: none; margin-top: 8px; font-size: 13px; }
+  .dl-box a { color: var(--ok); font-weight: 600; }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="brand"><span>VoxelStudio v2</span> · 3D Machinima</div>
+    <div class="hdr-controls">
+      <select id="demoSelect">
+        <option value="seagull_ep" selected>Demo: The Millennium Seagull (3D Space + Cockpit!)</option>
+        <option value="teddy_dino_ep">Demo: Teddy vs. The Dinosaur (~3 min)</option>
+        <option value="christmas_ep">Demo: Christmas Morning Sketch (~2 min)</option>
+        <option value="maple_demo">Demo: Maple Street (Leash + Squirrel Chase)</option>
+        <option value="kevin_ep">Demo: Kung Fu Kevin (2-Scene Episode!)</option>
+      </select>
+      <select id="musicSelect" title="Auto-ducked soundtrack">
+        <option value="none">Music: None</option>
+      </select>
+      <button class="primary" id="playBtn">Play Episode</button>
+      <button id="stopBtn">Stop</button>
+      <button class="rec" id="recBtn">Record MP4</button>
+      <button id="camModeBtn">Cam: Director</button>
+    </div>
+  </header>
+
+  <div class="stage-wrap">
+    <div class="canvas-box">
+      <canvas id="stageCanvas" width="1280" height="720"></canvas>
+      <div class="fade-veil" id="fadeVeil"></div>
+      <div class="hud-badge" id="hudBadge">Ready</div>
+      <div class="rec-dot" id="recDot">REC ●</div>
+      <div class="subtitle-bar" id="subtitleBar"></div>
+    </div>
+    <div class="dl-box" id="dlBox">
+      Recorded MP4 ready: <a id="dlLink" href="#" download>Download MP4</a>
+    </div>
+  </div>
+
+  <aside class="side">
+    <div class="card">
+      <div class="tabs">
+        <div class="tab active" id="tabChapter">Book Chapter</div>
+        <div class="tab" id="tabPrompt">Single Scene</div>
+        <div class="tab" id="tabForge">3D Object Forge</div>
+        <div class="tab" id="tabBuild">Build Mode</div>
+        <div class="tab" id="tabStory">Story Time</div>
+      </div>
+      <textarea id="promptInput" placeholder="Paste any book chapter here — Qwen4-35B adapts it into a multi-scene 3D Episode with custom props, vehicles, VFX, and auto-ducked music!"></textarea>
+      <div class="row" id="chapterControls">
+        <select id="seriesSelect" style="flex:1;min-width:160px;" title="Reuse consistent characters & voices across chapters">
+          <option value="" selected>Series Bible: None (Standalone)</option>
+        </select>
+        <button id="newSeriesBtn" title="Create a new Series Bible">+ Series</button>
+      </div>
+      <div id="seriesInfo" style="display:none;font-size:11px;color:var(--dim);margin-top:4px;line-height:1.35;"></div>
+      <div class="row" id="chapterControls2">
+        <select id="narrSelect" style="flex:1;">
+          <option value="sparse" selected>Sparse Comedy Narrator</option>
+          <option value="full">Storybook / Full Narrator</option>
+          <option value="cinematic">Cinematic (Dialogue + Thoughts)</option>
+        </select>
+        <button class="primary" id="genBtn">Adapt Chapter</button>
+      </div>
+      <div class="row" id="sceneControls" style="display:none;">
+        <select id="worldSelect" style="flex:1;">
+          <option value="city_park">World: City Park (Chess & Pond)</option>
+          <option value="cafe_interior">World: Coffee Shop / Cafe</option>
+          <option value="tavern">World: Fantasy Tavern</option>
+          <option value="sect_hall">World: Grand Sect Hall</option>
+          <option value="deep_space">World: Deep Space</option>
+          <option value="cockpit">World: Spaceship Cockpit</option>
+          <option value="voxel_city">World: Voxel City Downtown</option>
+          <option value="maple_street">World: Maple Street</option>
+ <option value="farmstead">World: Farmstead</option>
+          <option value="jade_arena">World: Jade Arena</option>
+          <option value="basement">World: Kevin's Basement</option>
+          <option value="sect_courtyard">World: Sect Courtyard</option>
+          <option value="christmas_living_room">World: Christmas Living Room</option>
+        </select>
+        <button class="primary" id="genSceneBtn">Direct Scene</button>
+      </div>
+      <div class="row" id="worldLabRow" style="display:none;">
+        <input id="worldDescInput" placeholder="Describe a brand-new world (e.g. 'A cozy snow-covered mountain lodge village at dusk with warm windows and pine trees')..." style="flex:1;padding:6px 9px;">
+        <button class="primary" id="worldGenBtn">Generate World</button>
+      </div>
+      <div id="worldLabStatus" style="display:none;font-size:11.5px;color:var(--dim);margin-top:6px;line-height:1.4;"></div>
+      <div id="myWorldsBox" style="display:none;margin-top:10px;">
+        <div style="font-size:11.5px;color:var(--accent);font-weight:600;margin-bottom:5px;">My Worlds</div>
+        <div id="myWorldsList" style="display:flex;flex-direction:column;gap:4px;max-height:180px;overflow-y:auto;"></div>
+      </div>
+      <div class="row" id="forgeControls" style="display:none;">
+        <input id="forgeName" placeholder="Object name (e.g. brass_airship)" style="flex:1;padding:6px 9px;">
+        <button class="primary" id="forgeBtn">Forge 3D Object</button>
+      </div>
+      <div class="row" id="buildControls" style="display:none;">
+        <button class="primary" id="buildGenBtn">Build Scene</button>
+        <button id="buildPlayBtn" style="display:none;">Play Build</button>
+        <button id="buildRecBtn" style="display:none;">Record Build</button>
+      </div>
+      <div id="buildStatus" style="display:none;font-size:11.5px;color:var(--dim);margin-top:6px;line-height:1.4;"></div>
+      <div id="myBuildsBox" style="display:none;margin-top:10px;">
+        <div style="font-size:11.5px;color:var(--accent);font-weight:600;margin-bottom:5px;">My Builds</div>
+        <div id="myBuildsList" style="display:flex;flex-direction:column;gap:4px;max-height:230px;overflow-y:auto;"></div>
+      </div>
+      <div class="row" id="storyControls" style="display:none;">
+        <button class="primary" id="storyGenBtn">Story Time</button>
+        <button id="storyPlayBtn" style="display:none;">Play Story</button>
+        <button id="storyRecBtn" style="display:none;">Record Story</button>
+      </div>
+      <div id="storyStatus" style="display:none;font-size:11.5px;color:var(--dim);margin-top:6px;line-height:1.4;"></div>
+      <div id="storyBeatList" style="display:none;margin-top:8px;font-size:11.5px;line-height:1.5;"></div>
+      <div id="myStoriesBox" style="display:none;margin-top:10px;">
+        <div style="font-size:11.5px;color:var(--accent);font-weight:600;margin-bottom:5px;">My Stories</div>
+        <div id="myStoriesList" style="display:flex;flex-direction:column;gap:4px;max-height:180px;overflow-y:auto;"></div>
+      </div>
+      <div id="kitList" style="display:none;font-size:11.5px;color:var(--dim);margin-top:8px;line-height:1.45;"></div>
+    </div>
+
+    <div class="card" style="flex:1;display:flex;flex-direction:column;">
+      <h3 id="sceneTitleHdr">Episode Timeline</h3>
+      <div class="beat-list" id="beatList"></div>
+    </div>
+  </aside>
+</div>
+
+<script type="module">
+import * as THREE from '/lib/three.module.min.js';
+import { buildKitObject } from '/lib/kits.js';
+
+let customObjectLibrary = {};
+
+// ---- Built-in Multi-Scene Demos ----
+const DEMOS = {
+  teddy_dino_ep: {
+    title: "Captain Teddy vs. The Downtown Dinosaur",
+    musicTrack: "adventure_fantasy",
+    scenes: [{
+      title: "Main Street — The Giant Visitor",
+      world: "voxel_city",
+      props: [
+        { kind: "crate", x: -4.5, y: 0.6, z: -2.2, w: 1.3, h: 1.2, d: 1.3, color: "#f59e0b", tex: "wood" },
+        { kind: "crate", x: 5.5, y: 0.6, z: -2.5, w: 1.4, h: 1.2, d: 1.4, color: "#38bdf8", tex: "metal" }
+      ],
+      characters: [
+        { id: "teddy", name: "Sir Teddy", isDog: false, isKnight: true, scale: 0.72, hasCape: true, capeColor: "#dc2626", shirtColor: "#94a3b8", pantsColor: "#475569", skinColor: "#f6d5b0", hairColor: "#78350f", headbandColor: "", prop: "glowing_sword", voice: "am_puck", x: -5.8, z: 0.8, rotY: 1.57 },
+        { id: "rexy", name: "Rexy the T-Rex", isDino: true, scale: 1.55, shirtColor: "#2e7d32", pantsColor: "#1b5e20", skinColor: "#43a047", hairColor: "#fbc02d", prop: "none", voice: "am_fenrir", x: 7.5, z: -0.4, rotY: -1.57 },
+        { id: "mayor", name: "Mayor Higgins", isDog: false, shirtColor: "#334155", pantsColor: "#1e293b", skinColor: "#f1c27d", hairColor: "#cbd5e1", prop: "none", voice: "am_onyx", x: -2.2, z: -1.6, rotY: 1.2 },
+        { id: "maya", name: "Officer Maya", isDog: false, shirtColor: "#1d4ed8", pantsColor: "#0f172a", skinColor: "#d9a06c", hairColor: "#111827", prop: "none", voice: "af_nova", x: -1.2, z: 2.2, rotY: 1.6 },
+        { id: "mom", name: "Mom", isDog: false, shirtColor: "#db2777", pantsColor: "#334155", skinColor: "#f6d5b0", hairColor: "#78350f", prop: "none", voice: "af_heart", x: -8.2, z: 2.2, rotY: 1.57 }
+      ],
+      beats: [
+        {
+          durationSec: 4.5,
+          camera: { mode: "orbit", target: "mayor", offset: [0, 4.2, 11.5], lookOffset: [1.5, 1.8, 0] },
+          actions: [
+            { char: "mayor", moveTo: [-2.2, -1.6], lookAt: "maya", anim: "wave", emotion: "happy" },
+            { char: "maya", moveTo: [-1.2, 2.2], lookAt: "mayor", anim: "idle", emotion: "happy" },
+            { char: "teddy", moveTo: [-5.8, 0.8], lookAt: "mayor", anim: "walk", emotion: "happy" }
+          ],
+          speaker: "mayor", dialogue: "Ah, what a peaceful afternoon in Blockville! Nothing ever goes wrong when Mayor Higgins is in charge!"
+        },
+        {
+          durationSec: 4.2, vfx: "dust", vfxTarget: "rexy",
+          camera: { mode: "follow", target: "rexy", offset: [-3.5, 4.2, 8.5], lookOffset: [0, 2.5, 0] },
+          actions: [
+            { char: "rexy", moveTo: [4.8, -0.2], lookAt: "mayor", anim: "walk", emotion: "angry" },
+            { char: "mayor", moveTo: [-3.4, -1.8], lookAt: "rexy", anim: "shocked", emotion: "shocked" },
+            { char: "maya", moveTo: [-2.4, 2.4], lookAt: "rexy", anim: "shocked", emotion: "shocked" }
+          ],
+          speaker: "maya", dialogue: "Uh, Mayor? Either the subway just came above ground, or a twelve-foot Tyrannosaurus Rex is jaywalking down Main Street!"
+        },
+        {
+          durationSec: 4.4, vfx: "qi_burst", vfxTarget: "rexy",
+          camera: { mode: "closeup", target: "rexy", offset: [0, 3.2, 5.8], lookOffset: [0, 2.6, 0] },
+          actions: [{ char: "rexy", moveTo: [4.2, -0.2], lookAt: "mayor", anim: "bark", emotion: "angry" }],
+          speaker: "rexy", dialogue: "ROOOOAAAR! Move out of my way, tiny square people! My foot hurts and I am VERY grumpy!"
+        },
+        {
+          durationSec: 4.2,
+          camera: { mode: "closeup", target: "mayor" },
+          actions: [{ char: "mayor", moveTo: [-4.6, -2.0], lookAt: "rexy", anim: "shocked", emotion: "shocked" }],
+          speaker: "mayor", dialogue: "A talking dinosaur?! Somebody call the National Guard! Somebody save the ice cream truck! Somebody save my hat!"
+        },
+        {
+          durationSec: 4.4, vfx: "dust", vfxTarget: "teddy",
+          camera: { mode: "follow", target: "teddy", offset: [-1.5, 2.2, 5.2], lookOffset: [1.5, 1.1, 0] },
+          actions: [
+            { char: "teddy", moveTo: [-1.2, 0.2], lookAt: "rexy", anim: "run", emotion: "smug" },
+            { char: "maya", moveTo: [-3.2, 2.4], lookAt: "teddy", anim: "point", emotion: "shocked" }
+          ],
+          speaker: "teddy", dialogue: "Never fear, citizens of Blockville! Sir Teddy, Knight Protector of the City, is here! And I am six and a HALF years old!"
+        },
+        {
+          durationSec: 4.2,
+          camera: { mode: "closeup", target: "maya" },
+          actions: [{ char: "maya", moveTo: [-3.2, 2.4], lookAt: "teddy", anim: "point", emotion: "shocked" }],
+          speaker: "maya", dialogue: "Kid, get back behind the barricade! That is an apex predator from the Cretaceous period, not a stray puppy!"
+        },
+        {
+          durationSec: 4.5,
+          camera: { mode: "closeup", target: "teddy" },
+          actions: [{ char: "teddy", moveTo: [-1.2, 0.2], lookAt: "maya", anim: "sword_swing", emotion: "smug" }],
+          speaker: "teddy", dialogue: "Relax, Officer! I have real knight armor, a shiny shield, a glowing sword, AND I ate three whole trees of broccoli at lunch!"
+        },
+        {
+          durationSec: 4.5,
+          camera: { mode: "follow", target: "teddy", offset: [0.5, 2.8, 7.6], lookOffset: [2.0, 1.8, 0] },
+          actions: [
+            { char: "teddy", moveTo: [0.4, 0.0], lookAt: "rexy", anim: "walk", emotion: "angry" },
+            { char: "rexy", moveTo: [3.8, -0.2], lookAt: "teddy", anim: "idle", emotion: "angry" }
+          ],
+          speaker: "teddy", dialogue: "Halt, giant green lizard! You did not even look both ways before crossing the street! That is against the rules!"
+        },
+        {
+          durationSec: 4.6,
+          camera: { mode: "closeup", target: "rexy" },
+          actions: [{ char: "rexy", moveTo: [3.8, -0.2], lookAt: "teddy", anim: "bark", emotion: "smug" }],
+          speaker: "rexy", dialogue: "Wait a second... are you seriously lecturing a forty-ton T-Rex about crosswalk safety? You're the size of my lunchbox!"
+        },
+        {
+          durationSec: 4.2,
+          camera: { mode: "closeup", target: "mayor" },
+          actions: [{ char: "mayor", moveTo: [-4.6, -2.0], lookAt: "teddy", anim: "shocked", emotion: "shocked" }],
+          speaker: "mayor", dialogue: "Oh dear! He's going to eat the tiny knight! Somebody please tell me we have insurance for dinosaur bites!"
+        },
+        {
+          durationSec: 4.5, vfx: "qi_burst", vfxTarget: "teddy",
+          camera: { mode: "closeup", target: "teddy" },
+          actions: [{ char: "teddy", moveTo: [0.8, 0.0], lookAt: "rexy", anim: "kick", emotion: "angry" }],
+          speaker: "teddy", dialogue: "Size doesn't matter when you're the Protector of the City! Prepare for my ultimate move: the Turbo Bedtime Kick!"
+        },
+        {
+          durationSec: 4.4, vfx: "sparks", vfxTarget: "rexy",
+          camera: { mode: "follow", target: "rexy", offset: [-2.2, 3.4, 7.4], lookOffset: [-1.0, 1.8, 0] },
+          actions: [
+            { char: "teddy", moveTo: [1.6, 0.1], lookAt: "rexy", anim: "jump", emotion: "angry" },
+            { char: "rexy", moveTo: [4.2, -0.2], lookAt: "teddy", anim: "shocked", emotion: "shocked" }
+          ],
+          speaker: "rexy", dialogue: "OW! Hey! Watch it! Not my left foot! I stepped on something sharp three blocks back and it's killing me!"
+        },
+        {
+          durationSec: 4.4,
+          camera: { mode: "closeup", target: "teddy" },
+          actions: [{ char: "teddy", moveTo: [1.8, 0.1], lookAt: "rexy", anim: "idle", emotion: "neutral" }],
+          speaker: "teddy", dialogue: "Wait a minute... you're not trying to destroy Blockville? You just stepped on something?"
+        },
+        {
+          durationSec: 4.6,
+          camera: { mode: "closeup", target: "rexy" },
+          actions: [{ char: "rexy", moveTo: [4.0, -0.2], lookAt: "teddy", anim: "idle", emotion: "angry" }],
+          speaker: "rexy", dialogue: "Well obviously! Look at my arms! They are like six inches long! How am I supposed to reach my own foot?!"
+        },
+        {
+          durationSec: 4.2,
+          camera: { mode: "closeup", target: "maya" },
+          actions: [{ char: "maya", moveTo: [-2.6, 2.0], lookAt: "rexy", anim: "idle", emotion: "smug" }],
+          speaker: "maya", dialogue: "You know what? Fair point. Those arms really are ridiculously tiny."
+        },
+        {
+          durationSec: 4.5,
+          camera: { mode: "follow", target: "teddy", offset: [-1.0, 2.2, 5.4], lookOffset: [1.2, 1.1, 0] },
+          actions: [
+            { char: "teddy", moveTo: [2.4, 0.1], lookAt: "rexy", anim: "walk", emotion: "happy" },
+            { char: "rexy", moveTo: [4.0, -0.2], lookAt: "teddy", anim: "idle", emotion: "neutral" }
+          ],
+          speaker: "teddy", dialogue: "Hold still, big guy! Let Sir Teddy take a look. Aha! I see the problem right there!"
+        },
+        {
+          durationSec: 4.5, vfx: "sparks", vfxTarget: "teddy",
+          camera: { mode: "closeup", target: "teddy" },
+          actions: [
+            { char: "teddy", moveTo: [2.4, 0.1], lookAt: "rexy", anim: "bow", emotion: "shocked" },
+            { char: "rexy", moveTo: [4.0, -0.2], lookAt: "teddy", anim: "shocked", emotion: "shocked" }
+          ],
+          speaker: "teddy", dialogue: "Whoa! You stepped on a giant red plastic building brick! Even dinosaurs can't survive stepping on one of those!"
+        },
+        {
+          durationSec: 4.4, vfx: "explosion", vfxTarget: "rexy",
+          camera: { mode: "follow", target: "teddy", offset: [0, 2.6, 6.4], lookOffset: [0.8, 1.4, 0] },
+          actions: [
+            { char: "teddy", moveTo: [2.0, 0.2], lookAt: "rexy", anim: "jump", emotion: "happy" },
+            { char: "rexy", moveTo: [4.0, -0.2], lookAt: "teddy", anim: "jump", emotion: "happy" }
+          ],
+          speaker: "rexy", dialogue: "OH! SWEET RELIEF! You got it out! I can feel my toes again! Thank you, tiny brave knight!"
+        },
+        {
+          durationSec: 4.5,
+          camera: { mode: "closeup", target: "teddy" },
+          actions: [{ char: "teddy", moveTo: [1.8, 0.2], lookAt: "rexy", anim: "wave", emotion: "happy" }],
+          speaker: "teddy", dialogue: "You're welcome! And here—you can have half of my emergency pocket peanut-butter sandwich. Heroes always pack snacks."
+        },
+        {
+          durationSec: 4.5,
+          camera: { mode: "closeup", target: "rexy" },
+          actions: [{ char: "rexy", moveTo: [3.8, -0.2], lookAt: "teddy", anim: "bark", emotion: "happy" }],
+          speaker: "rexy", dialogue: "Mmm! Creamy peanut butter! Wait... did you cut the crusts off too? You really ARE the greatest hero in the city!"
+        },
+        {
+          durationSec: 4.5,
+          camera: { mode: "follow", target: "mayor", offset: [0, 2.8, 6.2], lookOffset: [0.6, 1.4, 0] },
+          actions: [
+            { char: "mayor", moveTo: [-0.8, -0.6], lookAt: "teddy", anim: "walk", emotion: "happy" },
+            { char: "maya", moveTo: [-1.4, 1.4], lookAt: "teddy", anim: "wave", emotion: "happy" }
+          ],
+          speaker: "mayor", dialogue: "Incredible bravery! Sir Teddy, as Mayor of Blockville, I hereby award you the Golden Key to the City—and free ice cream for a week!"
+        },
+        {
+          durationSec: 4.2, vfx: "qi_burst", vfxTarget: "teddy",
+          camera: { mode: "closeup", target: "teddy" },
+          actions: [{ char: "teddy", moveTo: [1.2, 0.2], lookAt: "mayor", anim: "jump", emotion: "happy" }],
+          speaker: "teddy", dialogue: "YES! Chocolate swirl with sprinkles! Wait—does Rexy get a giant bucket of ice cream too?"
+        },
+        {
+          durationSec: 4.2,
+          camera: { mode: "closeup", target: "rexy" },
+          actions: [{ char: "rexy", moveTo: [3.6, -0.2], lookAt: "mayor", anim: "bark", emotion: "happy" }],
+          speaker: "rexy", dialogue: "I promise I will use the crosswalks from now on! And I like strawberry!"
+        },
+        {
+          durationSec: 4.4,
+          camera: { mode: "follow", target: "mom", offset: [-1.2, 2.4, 5.4], lookOffset: [1.5, 1.3, 0] },
+          actions: [
+            { char: "mom", moveTo: [-2.6, 1.6], lookAt: "teddy", anim: "walk", emotion: "happy" },
+            { char: "teddy", moveTo: [0.6, 0.4], lookAt: "mom", anim: "wave", emotion: "happy" }
+          ],
+          speaker: "mom", dialogue: "Teddy! There you are! I told you not to leave the yard without your jacket—and why is there a dinosaur smiling at me?!"
+        },
+        {
+          durationSec: 4.4,
+          camera: { mode: "closeup", target: "teddy" },
+          actions: [{ char: "teddy", moveTo: [0.6, 0.4], lookAt: "mom", anim: "point", emotion: "smug" }],
+          speaker: "teddy", dialogue: "Don't worry, Mom! I saved the city! That's Rexy—can he come over for cartoons after my nap?"
+        },
+        {
+          durationSec: 4.2,
+          camera: { mode: "closeup", target: "mom" },
+          actions: [{ char: "mom", moveTo: [-2.0, 1.4], lookAt: "rexy", anim: "wave", emotion: "happy" }],
+          speaker: "mom", dialogue: "Only if he wipes his feet at the door and doesn't step on any more of your plastic bricks!"
+        },
+        {
+          durationSec: 5.0, vfx: "qi_burst", vfxTarget: "rexy",
+          camera: { mode: "orbit", target: "teddy", offset: [0, 4.2, 11.2], lookOffset: [0.8, 1.8, 0] },
+          actions: [
+            { char: "teddy", moveTo: [0.6, 0.4], lookAt: "rexy", anim: "wave", emotion: "happy" },
+            { char: "rexy", moveTo: [3.4, -0.2], lookAt: "teddy", anim: "jump", emotion: "happy" },
+            { char: "mayor", moveTo: [-1.0, -0.8], lookAt: "teddy", anim: "wave", emotion: "happy" },
+            { char: "maya", moveTo: [-1.6, 1.8], lookAt: "teddy", anim: "wave", emotion: "happy" },
+            { char: "mom", moveTo: [-2.0, 1.4], lookAt: "teddy", anim: "wave", emotion: "happy" }
+          ],
+          speaker: "teddy", dialogue: "Deal! Come on, Rexy—Blockville is safe today, and tomorrow we're defending the playground!"
+        }
+      ]
+    }]
+  },
+
+  christmas_ep: {
+    title: "Christmas Morning — The Practical Gift Incident",
+    musicTrack: "upbeat_comedy",
+    scenes: [{
+      title: "Around the Christmas Tree",
+      world: "christmas_living_room",
+      props: [],
+      characters: [
+        { id: "dad", name: "Dad", isDog: false, shirtColor: "#15803d", pantsColor: "#334155", skinColor: "#f1c27d", hairColor: "#475569", prop: "coffee", voice: "am_adam", x: -3.2, z: 0.2, rotY: 0.9 },
+        { id: "mom", name: "Mom", isDog: false, shirtColor: "#dc2626", pantsColor: "#1e293b", skinColor: "#f6d5b0", hairColor: "#78350f", prop: "none", voice: "af_heart", x: -1.6, z: 1.6, rotY: 2.6 },
+        { id: "tyler", name: "Tyler", isDog: false, shirtColor: "#2563eb", pantsColor: "#1f2937", skinColor: "#f1c27d", hairColor: "#291d14", headbandColor: "#38bdf8", prop: "none", voice: "am_eric", x: 2.2, z: 1.4, rotY: -2.4 },
+        { id: "grandma", name: "Grandma", isDog: false, shirtColor: "#7e22ce", pantsColor: "#475569", skinColor: "#f5d0b5", hairColor: "#e2e8f0", prop: "none", voice: "af_nicole", x: 3.4, z: -0.4, rotY: -1.1 },
+        { id: "barnaby", name: "Barnaby", isDog: true, shirtColor: "#d99b38", pantsColor: "#b87d24", skinColor: "#d99b38", hairColor: "#9c6318", prop: "none", voice: "am_puck", x: 0.2, z: 2.4, rotY: 3.14 }
+      ],
+      beats: [
+        {
+          durationSec: 4.0,
+          camera: { mode: "orbit", target: "barnaby", offset: [0, 3.8, 9.5], lookOffset: [0, 1.5, -2.2] },
+          actions: [
+            { char: "dad", moveTo: [-3.2, 0.2], lookAt: "tyler", anim: "wave", emotion: "happy" },
+            { char: "mom", moveTo: [-1.6, 1.6], lookAt: "dad", anim: "idle", emotion: "happy" },
+            { char: "tyler", moveTo: [2.2, 1.4], lookAt: [0, -2.5], anim: "idle", emotion: "happy" },
+            { char: "grandma", moveTo: [3.4, -0.4], lookAt: "dad", anim: "idle", emotion: "smug" },
+            { char: "barnaby", moveTo: [0.2, 2.4], lookAt: [0, -2.5], anim: "bark", emotion: "happy" }
+          ],
+          speaker: "dad", dialogue: "Merry Christmas everybody! Remember the house rules: one gift at a time, and do NOT rip the reusable bows!"
+        },
+        {
+          durationSec: 3.8,
+          camera: { mode: "closeup", target: "grandma", offset: [-1.8, 2.2, 4.0], lookOffset: [0, 1.5, 0] },
+          actions: [{ char: "grandma", moveTo: [3.4, -0.4], lookAt: "dad", anim: "point", emotion: "smug" }],
+          speaker: "grandma", dialogue: "Frank, you have been reusing the same red bow since the Clinton administration. Let the boy tear something."
+        },
+        {
+          durationSec: 3.6,
+          camera: { mode: "closeup", target: "mom", offset: [1.5, 2.1, 3.8], lookOffset: [0, 1.5, 0] },
+          actions: [{ char: "mom", moveTo: [-1.6, 1.6], lookAt: "tyler", anim: "wave", emotion: "happy" }],
+          speaker: "mom", dialogue: "Go ahead, Tyler. Open the giant heavy box from your father first. He's been grinning at it all week."
+        },
+        {
+          durationSec: 4.0,
+          camera: { mode: "follow", target: "tyler", offset: [0.8, 2.4, 5.2], lookOffset: [0, 1.3, -1.0] },
+          actions: [
+            { char: "tyler", moveTo: [0.8, -0.8], lookAt: [0, -2.2], anim: "run", emotion: "happy" },
+            { char: "barnaby", moveTo: [-0.4, 0.2], lookAt: "tyler", anim: "walk", emotion: "happy" }
+          ],
+          speaker: "tyler", dialogue: "Whoa, this thing weighs like twenty pounds! Wait... is this finally the new graphics card and liquid cooler?!"
+        },
+        {
+          durationSec: 3.8, vfx: "sparks", vfxTarget: "tyler",
+          camera: { mode: "closeup", target: "tyler", offset: [1.6, 2.0, 3.8], lookOffset: [0, 1.5, 0] },
+          actions: [
+            { char: "tyler", moveTo: [0.8, -0.8], lookAt: "dad", anim: "shocked", emotion: "shocked" },
+            { char: "dad", moveTo: [-2.4, 0.0], lookAt: "tyler", anim: "idle", emotion: "smug" }
+          ],
+          speaker: "tyler", dialogue: "Wait a second... is this a forty-eight pack of tube socks... and a twelve-pound commercial fire extinguisher?!"
+        },
+        {
+          durationSec: 4.4,
+          camera: { mode: "closeup", target: "dad", offset: [1.8, 2.1, 3.8], lookOffset: [0, 1.5, 0] },
+          actions: [{ char: "dad", moveTo: [-2.4, 0.0], lookAt: "tyler", anim: "point", emotion: "happy" }],
+          speaker: "dad", dialogue: "Class A, B, and C fires, buddy! You can't play video games if your dorm room burns down. Safety is the real frame rate!"
+        },
+        {
+          durationSec: 3.6,
+          camera: { mode: "closeup", target: "mom", offset: [-1.4, 2.1, 3.8], lookOffset: [0, 1.5, 0] },
+          actions: [{ char: "mom", moveTo: [-1.6, 1.6], lookAt: "dad", anim: "idle", emotion: "shocked" }],
+          speaker: "mom", dialogue: "Frank, I literally texted you the exact link to the computer part. You bought him kitchen fire suppression."
+        },
+        {
+          durationSec: 3.5,
+          camera: { mode: "closeup", target: "tyler", offset: [-1.4, 2.0, 3.6], lookOffset: [0, 1.5, 0] },
+          actions: [{ char: "tyler", moveTo: [1.8, 0.8], lookAt: "dad", anim: "idle", emotion: "angry" }],
+          speaker: "tyler", dialogue: "Great. If my socks ever catch on fire, I'm totally covered. Thanks, Dad."
+        },
+        {
+          durationSec: 3.8,
+          camera: { mode: "follow", target: "dad", offset: [0.5, 2.6, 5.5], lookOffset: [1.0, 1.4, -0.5] },
+          actions: [
+            { char: "dad", moveTo: [1.2, -0.5], lookAt: "grandma", anim: "walk", emotion: "happy" },
+            { char: "grandma", moveTo: [3.2, -0.4], lookAt: "dad", anim: "idle", emotion: "neutral" }
+          ],
+          speaker: "dad", dialogue: "Okay, okay, tough crowd! Grandma, you're gonna love yours. It's a Bluetooth Wi-Fi smart toaster with an app!"
+        },
+        {
+          durationSec: 4.2,
+          camera: { mode: "closeup", target: "grandma", offset: [-1.8, 2.1, 3.8], lookOffset: [0, 1.5, 0] },
+          actions: [{ char: "grandma", moveTo: [3.2, -0.4], lookAt: "dad", anim: "point", emotion: "angry" }],
+          speaker: "grandma", dialogue: "Why in heaven's name does my toast need a software update, Frank? Does it come with a receipt or just customer support?"
+        },
+        {
+          durationSec: 3.2, vfx: "dust", vfxTarget: "barnaby",
+          camera: { mode: "follow", target: "barnaby", offset: [0.5, 2.0, 4.5], lookOffset: [0, 0.8, 0] },
+          actions: [
+            { char: "barnaby", moveTo: [1.2, 1.5], lookAt: "dad", anim: "bark", emotion: "happy" },
+            { char: "mom", moveTo: [-1.2, 1.4], lookAt: "barnaby", anim: "wave", emotion: "happy" }
+          ],
+          speaker: "mom", dialogue: "Even Barnaby thinks you should have stuck to the shopping list, honey. Now open yours from me!"
+        },
+        {
+          durationSec: 3.8,
+          camera: { mode: "follow", target: "dad", offset: [-1.2, 2.2, 4.4], lookOffset: [0, 1.5, 0] },
+          actions: [
+            { char: "dad", moveTo: [-1.8, 0.6], lookAt: "mom", anim: "walk", emotion: "happy" },
+            { char: "mom", moveTo: [-0.8, 1.2], lookAt: "dad", anim: "idle", emotion: "smug" }
+          ],
+          speaker: "dad", dialogue: "Ooh, a small box! That's either a nice watch or a very expensive set of precision screwdrivers."
+        },
+        {
+          durationSec: 4.2, vfx: "electricity", vfxTarget: "dad",
+          camera: { mode: "closeup", target: "dad", offset: [1.6, 2.0, 3.6], lookOffset: [0, 1.5, 0] },
+          actions: [{ char: "dad", moveTo: [-1.8, 0.6], lookAt: "mom", anim: "shocked", emotion: "shocked" }],
+          speaker: "dad", dialogue: "Wait... a coupon allowing you to set the living room thermostat to seventy-two degrees... for an ENTIRE weekend?!"
+        },
+        {
+          durationSec: 3.6,
+          camera: { mode: "closeup", target: "mom", offset: [-1.6, 2.0, 3.6], lookOffset: [0, 1.5, 0] },
+          actions: [{ char: "mom", moveTo: [-0.8, 1.2], lookAt: "dad", anim: "point", emotion: "smug" }],
+          speaker: "mom", dialogue: "And it's legally notarized by your mother. Put on a short-sleeve shirt, Frank, we're living like royalty this weekend."
+        },
+        {
+          durationSec: 3.8,
+          camera: { mode: "closeup", target: "dad", offset: [1.4, 2.0, 3.8], lookOffset: [0, 1.5, 0] },
+          actions: [{ char: "dad", moveTo: [-2.2, 0.5], lookAt: "mom", anim: "shocked", emotion: "angry" }],
+          speaker: "dad", dialogue: "Seventy-two?! Are we heating the whole neighborhood? Do you know what the electric company is going to do to me?!"
+        },
+        {
+          durationSec: 3.6,
+          camera: { mode: "follow", target: "grandma", offset: [-0.8, 2.4, 5.2], lookOffset: [-0.5, 1.4, 0.4] },
+          actions: [
+            { char: "grandma", moveTo: [2.4, 0.4], lookAt: "tyler", anim: "walk", emotion: "happy" },
+            { char: "tyler", moveTo: [1.8, 1.2], lookAt: "grandma", anim: "idle", emotion: "neutral" }
+          ],
+          speaker: "grandma", dialogue: "Oh, stop crying about the power bill. Tyler, come here—Grandma didn't forget what you actually asked for."
+        },
+        {
+          durationSec: 4.2, vfx: "qi_burst", vfxTarget: "tyler",
+          camera: { mode: "closeup", target: "tyler", offset: [-1.6, 2.1, 3.8], lookOffset: [0, 1.5, 0] },
+          actions: [
+            { char: "tyler", moveTo: [1.8, 1.2], lookAt: "grandma", anim: "jump", emotion: "happy" },
+            { char: "barnaby", moveTo: [0.6, 1.8], lookAt: "tyler", anim: "bark", emotion: "happy" }
+          ],
+          speaker: "tyler", dialogue: "NO WAY! Grandma, you actually got me the new graphics card?! How did you even find one in stock?!"
+        },
+        {
+          durationSec: 4.4,
+          camera: { mode: "closeup", target: "grandma", offset: [-1.8, 2.1, 3.8], lookOffset: [0, 1.5, 0] },
+          actions: [{ char: "grandma", moveTo: [2.4, 0.4], lookAt: "tyler", anim: "kick", emotion: "smug" }],
+          speaker: "grandma", dialogue: "Let's just say a twenty-year-old scalper at Best Buy learned what a carbon-fiber walking cane feels like. Don't tell your mother."
+        },
+        {
+          durationSec: 3.6,
+          camera: { mode: "closeup", target: "mom", offset: [1.5, 2.1, 3.8], lookOffset: [0, 1.5, 0] },
+          actions: [{ char: "mom", moveTo: [-0.8, 1.2], lookAt: "grandma", anim: "shocked", emotion: "happy" }],
+          speaker: "mom", dialogue: "Mom! You promised no more retail combat after the Black Friday Crock-Pot incident!"
+        },
+        {
+          durationSec: 3.8, vfx: "dust", vfxTarget: "barnaby",
+          camera: { mode: "follow", target: "barnaby", offset: [0, 2.4, 5.5], lookOffset: [0, 1.1, 0] },
+          actions: [
+            { char: "barnaby", moveTo: [-0.2, -0.6], lookAt: "dad", anim: "run", emotion: "happy" },
+            { char: "dad", moveTo: [-1.8, 0.4], lookAt: "barnaby", anim: "point", emotion: "shocked" }
+          ],
+          speaker: "dad", dialogue: "Hey! Barnaby! Drop that red bow! That bow has been in this family longer than Tyler has!"
+        },
+        {
+          durationSec: 3.6,
+          camera: { mode: "closeup", target: "tyler", offset: [1.4, 2.1, 4.0], lookOffset: [0, 1.5, 0] },
+          actions: [
+            { char: "tyler", moveTo: [1.5, 0.8], lookAt: "dad", anim: "wave", emotion: "happy" },
+            { char: "grandma", moveTo: [2.8, 0.0], lookAt: "dad", anim: "wave", emotion: "happy" }
+          ],
+          speaker: "tyler", dialogue: "Best Christmas ever! Even with the fire extinguisher. Thanks, everybody."
+        },
+        {
+          durationSec: 4.6,
+          camera: { mode: "orbit", target: "barnaby", offset: [0, 3.6, 9.2], lookOffset: [0, 1.6, -1.5] },
+          actions: [
+            { char: "dad", moveTo: [-1.4, 0.6], lookAt: "mom", anim: "wave", emotion: "happy" },
+            { char: "mom", moveTo: [-0.5, 1.0], lookAt: "dad", anim: "wave", emotion: "happy" },
+            { char: "tyler", moveTo: [1.4, 0.8], lookAt: "dad", anim: "jump", emotion: "happy" },
+            { char: "grandma", moveTo: [2.6, 0.0], lookAt: "dad", anim: "wave", emotion: "happy" },
+            { char: "barnaby", moveTo: [0.0, 1.8], lookAt: [0, 4], anim: "bark", emotion: "happy" }
+          ],
+          speaker: "dad", dialogue: "Alright, alright... Merry Christmas, you lunatics. Seventy-one degrees on the thermostat. Final offer!"
+        }
+      ]
+    }]
+  },
+
+  maple_demo: {
+    title: "Maple Street — The Squirrel Chase",
+    musicTrack: "upbeat_comedy",
+    scenes: [{
+      title: "Maple Street Afternoon",
+      world: "maple_street",
+      props: [],
+      characters: [
+        { id: "arthur", name: "Arthur", isDog: false, shirtColor: "#264653", pantsColor: "#5c4d3c", skinColor: "#f1c27d", hairColor: "#4a321f", headbandColor: "", prop: "coffee", leashTo: "barnaby", voice: "am_adam", x: -8, z: 0, rotY: 1.57 },
+        { id: "barnaby", name: "Barnaby", isDog: true, shirtColor: "#d99b38", pantsColor: "#b87d24", skinColor: "#d99b38", hairColor: "#9c6318", prop: "none", voice: "am_puck", x: -6.2, z: 0.4, rotY: 1.57 },
+        { id: "squirrel", name: "Squirrel", isDog: true, scale: 0.42, shirtColor: "#8b4513", pantsColor: "#6e340e", skinColor: "#8b4513", hairColor: "#5c2a0a", prop: "none", voice: "af_sky", x: 2.0, z: 1.2, rotY: -1.57 }
+      ],
+      beats: [
+        {
+          durationSec: 3.4,
+          camera: { mode: "follow", target: "arthur", offset: [0.5, 3.0, 7.2], lookOffset: [1.0, 1.3, 0] },
+          actions: [
+            { char: "arthur", moveTo: [-2.0, 0], lookAt: [2, 0], anim: "walk", emotion: "happy" },
+            { char: "barnaby", moveTo: [-0.2, 0.5], lookAt: [2, 1.2], anim: "walk", emotion: "happy" },
+            { char: "squirrel", moveTo: [2.0, 1.2], lookAt: [-1, 0], anim: "idle", emotion: "smug" }
+          ],
+          speaker: "arthur", dialogue: "Nice quiet afternoon, Barnaby. Just you, me, and zero drama."
+        },
+        {
+          durationSec: 2.6,
+          camera: { mode: "follow", target: "barnaby", offset: [1.2, 2.0, 4.5], lookOffset: [0.8, 0.8, 0.4] },
+          actions: [
+            { char: "arthur", moveTo: [-0.8, 0], lookAt: [2, 1.2], anim: "point", emotion: "shocked" },
+            { char: "barnaby", moveTo: [0.8, 0.9], lookAt: [2.0, 1.2], anim: "bark", emotion: "angry" },
+            { char: "squirrel", moveTo: [2.0, 1.2], lookAt: [0.8, 0.9], anim: "jump", emotion: "smug" }
+          ],
+          speaker: "arthur", dialogue: "Barnaby... don't you dare look at that squirrel."
+        },
+        {
+          durationSec: 2.8, vfx: "dust", vfxTarget: "barnaby",
+          camera: { mode: "follow", target: "barnaby", offset: [-1.0, 2.6, 6.2], lookOffset: [1.5, 1.0, 0] },
+          actions: [
+            { char: "squirrel", moveTo: [8.5, 1.5], lookAt: [10, 1.5], anim: "run", emotion: "happy" },
+            { char: "barnaby", moveTo: [6.8, 0.7], lookAt: [8.5, 1.5], anim: "run", emotion: "angry" },
+            { char: "arthur", moveTo: [5.0, 0.2], lookAt: [7.0, 0.7], anim: "run", emotion: "shocked" }
+          ],
+          speaker: "arthur", dialogue: "Whoa! Slow down! My coffee! Barnaby, STOP!"
+        },
+        {
+          durationSec: 3.2,
+          camera: { mode: "orbit", target: "arthur", offset: [2.5, 2.5, 5.2], lookOffset: [0.5, 1.2, 0] },
+          actions: [
+            { char: "squirrel", moveTo: [9.5, 2.5], lookAt: [6, 0], anim: "wave", emotion: "smug" },
+            { char: "barnaby", moveTo: [7.2, 0.9], lookAt: [9.5, 2.5], anim: "bark", emotion: "happy" },
+            { char: "arthur", moveTo: [5.6, 0.2], lookAt: [7.2, 0.9], anim: "idle", emotion: "happy" }
+          ],
+          speaker: "arthur", dialogue: "Unbelievable. Same time tomorrow, buddy?"
+        }
+      ]
+    }]
+  },
+
+  kevin_ep: {
+    title: "Kung Fu Kevin — Episode 1: The Basement Warrior",
+    musicTrack: "xianxia_action",
+    scenes: [
+      {
+        title: "Scene 1: Kevin's Basement Dojo",
+        world: "basement",
+        props: [
+          { kind: "crate", x: -7, y: 0.6, z: -2.5, w: 1.2, h: 1.2, d: 1.2, color: "#7c4a21", tex: "wood" }
+        ],
+        characters: [
+          { id: "kevin", name: "Kevin", isDog: false, shirtColor: "#eab308", pantsColor: "#eab308", skinColor: "#f1c27d", hairColor: "#2b1d0e", headbandColor: "#dc2626", prop: "none", voice: "am_eric", x: -3.2, z: -2.2, rotY: 3.14 }
+        ],
+        beats: [
+          {
+            durationSec: 3.2,
+            camera: { mode: "closeup", target: "kevin", offset: [1.5, 2.1, 3.8], lookOffset: [0, 1.6, 0] },
+            actions: [{ char: "kevin", moveTo: [-3.2, -2.2], lookAt: [-4.5, -3.5], anim: "kick", emotion: "smug" }],
+            speaker: "kevin", dialogue: "You think you can take me? You think you have the speed? The ferocity?"
+          },
+          {
+            durationSec: 2.6, vfx: "dust", vfxTarget: "kevin",
+            camera: { mode: "follow", target: "kevin", offset: [0, 2.6, 6.0], lookOffset: [1.5, 1.3, -1] },
+            actions: [{ char: "kevin", moveTo: [1.8, 0.5], lookAt: [6.5, -5.0], anim: "run", emotion: "angry" }],
+            speaker: "kevin", dialogue: "Your reign of terror ends now! Flying Guillotine! KIIIII-YAAAAA!"
+          },
+          {
+            durationSec: 2.8, vfx: "electricity", vfxTarget: "kevin",
+            camera: { mode: "follow", target: "kevin", offset: [-1.2, 2.4, 4.8], lookOffset: [0.5, 1.5, -0.5] },
+            actions: [{ char: "kevin", moveTo: [6.0, -4.2], lookAt: [6.5, -5.0], anim: "shocked", emotion: "shocked" }],
+            speaker: "kevin", dialogue: "WHOA! I've unlocked my Chi! The power... it's over nine thousand!"
+          }
+        ]
+      },
+      {
+        title: "Scene 2: The Sacred Ascension Tournament",
+        world: "jade_arena",
+        props: [
+          { kind: "portal", x: -3.6, y: 1.8, z: 0, w: 0.4, h: 3.4, d: 2.2, color: "#38bdf8", tex: "marble", glow: true }
+        ],
+        characters: [
+          { id: "kevin", name: "Kevin", isDog: false, shirtColor: "#eab308", pantsColor: "#eab308", skinColor: "#f1c27d", hairColor: "#2b1d0e", headbandColor: "#dc2626", prop: "none", voice: "am_eric", x: -3.0, z: 0, rotY: 1.57 },
+          { id: "youth", name: "Sword Youth", isDog: false, shirtColor: "#e0f2fe", pantsColor: "#1d4ed8", skinColor: "#f6d5b0", hairColor: "#111827", headbandColor: "#38bdf8", prop: "glowing_sword", voice: "am_michael", x: 3.0, z: 0, rotY: -1.57 },
+          { id: "elder", name: "Floating Elder", isDog: false, shirtColor: "#f8fafc", pantsColor: "#475569", skinColor: "#e8c4a0", hairColor: "#e2e8f0", prop: "none", voice: "am_onyx", x: 0.2, z: -4.0, rotY: 0, floatY: 0.7 }
+        ],
+        beats: [
+          {
+            durationSec: 3.5, vfx: "qi_burst", vfxTarget: "kevin",
+            camera: { mode: "orbit", target: "kevin", offset: [0, 3.6, 9.2], lookOffset: [1.5, 1.5, 0] },
+            actions: [
+              { char: "kevin", moveTo: [-2.4, 0], lookAt: [3.0, 0], anim: "idle", emotion: "shocked" },
+              { char: "youth", moveTo: [2.4, 0], lookAt: [-2.4, 0], anim: "point", emotion: "angry" },
+              { char: "elder", moveTo: [0.2, -4.0], lookAt: [-2.4, 0], anim: "idle", emotion: "shocked" }
+            ],
+            speaker: "youth", dialogue: "Who are you, intruder? You dare interrupt the Sacred Ascension Tournament?"
+          },
+          {
+            durationSec: 3.6,
+            camera: { mode: "closeup", target: "kevin", offset: [1.8, 2.0, 4.0], lookOffset: [0, 1.5, 0] },
+            actions: [
+              { char: "kevin", moveTo: [-1.8, 0], lookAt: [2.4, 0], anim: "kick", emotion: "smug" }
+            ],
+            speaker: "kevin", dialogue: "The name's Kevin. Kung Fu Kevin. And buddy, you're holding that prop sword all wrong."
+          },
+          {
+            durationSec: 3.2, vfx: "sparks", vfxTarget: "youth",
+            camera: { mode: "follow", target: "kevin", offset: [0.5, 2.4, 6.0], lookOffset: [0.6, 1.4, 0] },
+            actions: [
+              { char: "kevin", moveTo: [-0.8, 0], lookAt: [1.8, 0], anim: "jump", emotion: "angry" },
+              { char: "youth", moveTo: [2.8, 0], lookAt: [-0.8, 0], anim: "shocked", emotion: "shocked" },
+              { char: "elder", moveTo: [0.2, -3.5], lookAt: [-0.8, 0], anim: "shocked", emotion: "shocked" }
+            ],
+            speaker: "kevin", dialogue: "WOOOO-AAAAH! Make your move—my hands are registered as lethal weapons!"
+          },
+          {
+            durationSec: 3.5,
+            camera: { mode: "closeup", target: "elder", offset: [0.5, 2.8, 4.4], lookOffset: [0, 2.1, 0] },
+            actions: [{ char: "elder", moveTo: [0.2, -3.5], lookAt: [-0.8, 0], anim: "bow", emotion: "shocked" }],
+            speaker: "elder", dialogue: "Tight yellow garbs... could he be a Grandmaster from the Southern Golden Bee Sect?!"
+          }
+        ]
+      }
+    ]
+  },
+
+  seagull_ep: {
+    title: "The Millennium Seagull — Rust Belt 4 (3D Space + Cockpit)",
+    musicTrack: "noir_mystery",
+    scenes: [
+      {
+        title: "Scene 1: Cockpit — Dead Sector",
+        world: "cockpit",
+        props: [
+          { kind: "crystal", x: 0, y: 2.3, z: -2.4, w: 0.35, h: 0.35, d: 0.35, color: "#38bdf8", glow: true }
+        ],
+        characters: [
+          { id: "ford", name: "Ford", isDog: false, shirtColor: "#5c4033", pantsColor: "#334155", skinColor: "#e6b88a", hairColor: "#475569", prop: "coffee", voice: "am_onyx", x: 0, z: -0.8, rotY: 3.14 },
+          { id: "mother", name: "MOTHER", isDog: false, scale: 0.01, shirtColor: "#38bdf8", pantsColor: "#38bdf8", skinColor: "#38bdf8", hairColor: "#38bdf8", prop: "none", voice: "af_nova", x: 0, z: -2.4, rotY: 0 }
+        ],
+        beats: [
+          {
+            durationSec: 3.2, lighting: "normal",
+            camera: { mode: "closeup", target: "ford" },
+            actions: [{ char: "ford", moveTo: [0, -0.8], lookAt: [0, -4], anim: "sit", emotion: "neutral" }],
+            speaker: "ford", dialogue: "Coffee tastes like recycled water and regret."
+          },
+          {
+            durationSec: 3.6, lighting: "red_alert", vfx: "sparks", vfxTarget: "mother",
+            camera: { mode: "follow", target: "ford", offset: [-2.4, 2.4, 3.2], lookOffset: [0, 1.5, -2.5] },
+            actions: [{ char: "ford", moveTo: [0, -0.8], lookAt: [0, -4], anim: "point", emotion: "neutral" }],
+            speaker: "mother", dialogue: "Proximity alert. Station Rust Belt 4 is hailing us. Warning: Thruster 4 is lagging by 0.2 seconds."
+          },
+          {
+            durationSec: 3.6, lighting: "normal",
+            camera: { mode: "closeup", target: "ford" },
+            actions: [{ char: "ford", moveTo: [0, -0.8], lookAt: [0, -4], anim: "sit", emotion: "smug" }],
+            speaker: "ford", dialogue: "Tell them we're carrying Class C agricultural machinery. Manure spreaders are agricultural. Switching to manual."
+          }
+        ]
+      },
+      {
+        title: "Scene 2: Deep Space — Threading the Cargo Haulers",
+        world: "deep_space",
+        vehicles: [
+          { id: "seagull", kit: "starship", color: "#cbd5e1", trimColor: "#b45309", glowColor: "#38bdf8", x: 0, y: 0, z: 22, rotY: 3.14, scale: 1.0 },
+          { id: "hauler1", kit: "cargo_hauler", color: "#64748b", x: -4.2, y: 0.4, z: 6, rotY: 0, scale: 1.05 },
+          { id: "hauler2", kit: "cargo_hauler", color: "#475569", x: 4.4, y: -0.6, z: 4, rotY: 0, scale: 1.05 },
+          { id: "rustbelt", kit: "space_station", color: "#7c2d12", x: 0, y: 0, z: -18, rotY: 0, scale: 1.35 }
+        ],
+        characters: [
+          { id: "ford", name: "Ford", isDog: false, scale: 0.01, voice: "am_onyx", x: 0, z: 22 },
+          { id: "mother", name: "MOTHER", isDog: false, scale: 0.01, voice: "af_nova", x: 0, z: 22 }
+        ],
+        beats: [
+          {
+            durationSec: 3.8, lighting: "normal",
+            camera: { mode: "follow", target: "seagull", offset: [4.5, 2.8, 8.5], lookOffset: [0, 0, -6] },
+            actions: [
+              { char: "seagull", moveTo: [0, 0, 11], bank: 0.15 },
+              { char: "hauler1", moveTo: [-4.2, 0.4, 8] },
+              { char: "hauler2", moveTo: [4.4, -0.6, 2] }
+            ],
+            speaker: "mother", dialogue: "I strongly recommend auto-dock, Ford. The gap between those two cargo haulers is dangerously narrow."
+          },
+          {
+            durationSec: 3.8, lighting: "red_alert", vfx: "sparks", vfxTarget: "seagull",
+            camera: { mode: "follow", target: "seagull", offset: [-3.2, 1.8, 6.2], lookOffset: [0, 0, -8] },
+            actions: [
+              { char: "seagull", moveTo: [0.1, 0, -3], bank: -0.75 },
+              { char: "hauler1", moveTo: [-4.2, 0.4, 11] },
+              { char: "hauler2", moveTo: [4.4, -0.6, -1] }
+            ],
+            speaker: "mother", dialogue: "Proximity warning! Collision imminent!"
+          },
+          {
+            durationSec: 3.2, lighting: "normal",
+            camera: { mode: "follow", target: "seagull", offset: [2.8, 2.0, 5.8], lookOffset: [0, 0, -6] },
+            actions: [
+              { char: "seagull", moveTo: [0, 0, -11], bank: 0.25 }
+            ],
+            speaker: "ford", dialogue: "Relax, Mother. I'm just drafting."
+          },
+          {
+            durationSec: 4.0, lighting: "normal", vfx: "qi_burst", vfxTarget: "seagull",
+            camera: { mode: "orbit", target: "seagull", offset: [5.0, 2.5, 7.0], lookOffset: [0, 0, -2] },
+            actions: [
+              { char: "seagull", moveTo: [0, 0, -14.2], bank: 0.0 }
+            ],
+            speaker: "mother", dialogue: "Magnetic clamps engaged. Docking complete. You are reckless, Ford."
+          }
+        ]
+      },
+      {
+        title: "Scene 3: Airlock Departure",
+        world: "cockpit",
+        props: [],
+        characters: [
+          { id: "ford", name: "Ford", isDog: false, shirtColor: "#5c4033", pantsColor: "#334155", skinColor: "#e6b88a", hairColor: "#475569", prop: "none", voice: "am_onyx", x: 0, z: -0.6, rotY: 0 },
+          { id: "mother", name: "MOTHER", isDog: false, scale: 0.01, voice: "af_nova", x: 0, z: -2.4, rotY: 0 }
+        ],
+        beats: [
+          {
+            durationSec: 4.2, lighting: "normal",
+            camera: { mode: "orbit", target: "ford", offset: [2.2, 2.4, 4.5], lookOffset: [0, 1.5, 0] },
+            actions: [{ char: "ford", moveTo: [0, 1.8], lookAt: [0, 4], anim: "walk", emotion: "smug" }],
+            speaker: "ford", dialogue: "I'm efficient. Keep the engine warm, Mother—then we find a payload that pays better than manure."
+          }
+        ]
+      }
+    ]
+  }
+};
+
+// ---- Procedural 16x16 Pixel-Art Voxel Texture Generator ----
+const texCache = new Map();
+function makeVoxelTex(kind, baseHex, repeatX = 1, repeatY = 1) {
+  const key = `${kind}|${baseHex}|${repeatX}|${repeatY}`;
+  if (texCache.has(key)) return texCache.get(key);
+
+  const c = document.createElement('canvas');
+  c.width = 16; c.height = 16;
+  const ctx = c.getContext('2d');
+  const col = new THREE.Color(baseHex);
+  const r0 = Math.round(col.r * 255), g0 = Math.round(col.g * 255), b0 = Math.round(col.b * 255);
+  const px = (x, y, dr, dg, db) => {
+    ctx.fillStyle = `rgb(${Math.max(0,Math.min(255,r0+dr))},${Math.max(0,Math.min(255,g0+dg))},${Math.max(0,Math.min(255,b0+db))})`;
+    ctx.fillRect(x, y, 1, 1);
+  };
+  let seed = 1337;
+  const rnd = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+
+  for (let y = 0; y < 16; y++) {
+    for (let x = 0; x < 16; x++) {
+      let d = Math.round((rnd() - 0.5) * 22);
+      if (kind === 'wood') {
+        d = ((y % 4 === 0) ? -24 : Math.round(Math.sin(x * 0.6 + y) * 10));
+      } else if (kind === 'brick') {
+        const off = (Math.floor(y / 4) % 2) * 4;
+        if (y % 4 === 0 || (x + off) % 8 === 0) d = -34;
+      } else if (kind === 'stone') {
+        if (y % 8 === 0 || x % 8 === 0) d = -18;
+      } else if (kind === 'marble') {
+        d = (Math.abs((x + y * 2) % 16 - 8) < 1) ? -14 : Math.round((rnd() - 0.5) * 8);
+      } else if (kind === 'metal') {
+        if (x === 0 || y === 0 || x === 15 || y === 15) d = -22;
+        else if ((x === 2 || x === 13) && (y === 2 || y === 13)) d = 28;
+      } else if (kind === 'leaves') {
+        d = Math.round((rnd() - 0.5) * 44);
+      }
+      px(x, y, d, d, d);
+    }
+  }
+  const tex = new THREE.CanvasTexture(c);
+  tex.magFilter = THREE.NearestFilter;
+  tex.minFilter = THREE.NearestFilter;
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(repeatX, repeatY);
+  texCache.set(key, tex);
+  return tex;
+}
+
+// ---- Three.js Renderer ----
+const canvas = document.getElementById('stageCanvas');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true });
+renderer.setSize(1280, 720, false);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.1;
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(44, 16 / 9, 0.1, 180);
+camera.position.set(0, 4, 10);
+
+let worldGroup = new THREE.Group();
+let actorGroup = new THREE.Group();
+let vfxGroup = new THREE.Group();
+let leashGroup = new THREE.Group();
+let ambientParticles = [];
+let activeVfx = [];
+scene.add(worldGroup, actorGroup, vfxGroup, leashGroup);
+
+const hemi = new THREE.HemisphereLight(0xdbeafe, 0x334155, 0.9);
+scene.add(hemi);
+const sun = new THREE.DirectionalLight(0xfff1d6, 1.35);
+sun.position.set(12, 22, 14);
+sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048);
+sun.shadow.camera.left = -22; sun.shadow.camera.right = 22;
+sun.shadow.camera.top = 18; sun.shadow.camera.bottom = -18;
+scene.add(sun);
+
+function makeBox(w, h, d, color, opts = {}) {
+  const matOpts = {
+    color: opts.tex ? 0xffffff : color,
+    emissive: opts.emissive || 0x000000,
+    roughness: opts.rough ?? 0.78,
+    metalness: opts.metal ?? 0.08,
+  };
+  if (opts.tex) {
+    matOpts.map = makeVoxelTex(opts.tex, color, Math.max(1, Math.round(w / 1.5)), Math.max(1, Math.round(Math.max(h, d) / 1.5)));
+  }
+  const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), new THREE.MeshStandardMaterial(matOpts));
+  m.castShadow = true; m.receiveShadow = true;
+  return m;
+}
+
+// ---- Action VFX Spawner ----
+function spawnVfx(type, pos) {
+  if (!type) return;
+  const cx = pos.x, cy = pos.y + 1.1, cz = pos.z;
+  if (type === 'qi_burst' || type === 'explosion') {
+    const col = type === 'qi_burst' ? 0x38bdf8 : 0xf97316;
+    const ring = new THREE.Mesh(
+      new THREE.TorusGeometry(0.4, 0.12, 8, 20),
+      new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.95 })
+    );
+    ring.rotation.x = Math.PI / 2;
+    ring.position.set(cx, pos.y + 0.4, cz);
+    vfxGroup.add(ring);
+    activeVfx.push({ mesh: ring, kind: 'ring', age: 0, maxAge: 0.9, speed: type === 'explosion' ? 9 : 6 });
+  }
+  const count = type === 'dust' ? 14 : 26;
+  const colorMap = { qi_burst: 0x7dd3fc, sparks: 0xfbbf24, electricity: 0x38bdf8, dust: 0xe2e8f0, explosion: 0xf97316 };
+  const pCol = colorMap[type] || 0xffffff;
+  for (let i = 0; i < count; i++) {
+    const sz = type === 'electricity' ? 0.12 : (type === 'dust' ? 0.28 : 0.16);
+    const m = new THREE.Mesh(
+      new THREE.BoxGeometry(sz, type === 'electricity' ? sz * 4 : sz, sz),
+      new THREE.MeshBasicMaterial({ color: pCol, transparent: true, opacity: 1 })
+    );
+    m.position.set(cx + (Math.random() - 0.5) * 0.8, cy + (Math.random() - 0.5) * 0.8, cz + (Math.random() - 0.5) * 0.8);
+    const ang = Math.random() * Math.PI * 2;
+    const spd = 2.0 + Math.random() * 5.0;
+    vfxGroup.add(m);
+    activeVfx.push({
+      mesh: m, kind: 'particle', age: 0, maxAge: 0.55 + Math.random() * 0.5,
+      vx: Math.cos(ang) * spd, vy: 1.5 + Math.random() * 4.0, vz: Math.sin(ang) * spd
+    });
+  }
+}
+
+// ---- World-Space 3D Sign Builder & Floating Comic Popups ----
+function makeSignProp(pr) {
+  const grp = new THREE.Group();
+  const w = pr.w || 3.4, h = pr.h || 1.1;
+  const bgCol = pr.color || '#14532d';
+  const fgCol = pr.textColor || '#ffffff';
+  const txt = String(pr.text || 'SIGN').trim().slice(0, 36);
+
+  const c = document.createElement('canvas'); c.width = 512; c.height = 160;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = bgCol; ctx.fillRect(0, 0, 512, 160);
+  ctx.strokeStyle = fgCol; ctx.lineWidth = 10; ctx.strokeRect(8, 8, 496, 144);
+  ctx.fillStyle = fgCol; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  let fs = 54;
+  ctx.font = `bold ${fs}px "Segoe UI", system-ui, sans-serif`;
+  while (ctx.measureText(txt).width > 450 && fs > 24) {
+    fs -= 4;
+    ctx.font = `bold ${fs}px "Segoe UI", system-ui, sans-serif`;
+  }
+  ctx.fillText(txt, 256, 82);
+  const tex = new THREE.CanvasTexture(c);
+  const frameMat = new THREE.MeshStandardMaterial({ color: bgCol, roughness: 0.5, metalness: 0.2 });
+  const faceMat = new THREE.MeshStandardMaterial({ map: tex, emissive: new THREE.Color(bgCol), emissiveIntensity: 0.25, roughness: 0.4 });
+  const board = new THREE.Mesh(new THREE.BoxGeometry(w, h, 0.22), [frameMat, frameMat, frameMat, frameMat, faceMat, faceMat]);
+  board.castShadow = true;
+  grp.add(board);
+
+  const sy = pr.y != null ? pr.y : 2.5;
+  if (sy > h / 2 + 0.2) {
+    const postH = sy - h / 2;
+    const post = makeBox(0.18, postH, 0.18, '#475569', { tex: 'metal' });
+    post.position.set(0, -h / 2 - postH / 2, 0);
+    grp.add(post);
+  }
+  grp.position.set(pr.x || 0, sy, pr.z || -3.2);
+  if (pr.rotY != null) grp.rotation.y = pr.rotY;
+  return grp;
+}
+
+function spawnPopup(text, actor) {
+  if (!text || !actor) return;
+  const label = String(text).trim().slice(0, 22);
+  if (!label) return;
+  const c = document.createElement('canvas'); c.width = 320; c.height = 112;
+  const ctx = c.getContext('2d');
+  ctx.clearRect(0, 0, 320, 112);
+  ctx.fillStyle = 'rgba(15, 23, 42, 0.92)';
+  ctx.strokeStyle = '#38bdf8';
+  ctx.lineWidth = 8;
+  ctx.beginPath();
+  ctx.roundRect(14, 14, 292, 84, 38);
+  ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#fef08a';
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  let fs = 46;
+  ctx.font = `bold ${fs}px "Segoe UI", system-ui, sans-serif`;
+  while (ctx.measureText(label).width > 250 && fs > 22) {
+    fs -= 4;
+    ctx.font = `bold ${fs}px "Segoe UI", system-ui, sans-serif`;
+  }
+  ctx.fillText(label, 160, 58);
+  const tex = new THREE.CanvasTexture(c);
+  const mat = new THREE.SpriteMaterial({ map: tex, transparent: true, opacity: 1, depthTest: false });
+  const sp = new THREE.Sprite(mat);
+  const sc = actor.spec?.scale || 1.0;
+  const headY = actor.isDino ? 4.4 : (actor.isDog ? 1.8 : 3.05 * sc);
+  sp.position.set(actor.root.position.x, actor.root.position.y + headY, actor.root.position.z);
+  sp.scale.set(2.1, 0.74, 1);
+  vfxGroup.add(sp);
+  activeVfx.push({ mesh: sp, kind: 'popup', age: 0, maxAge: 2.2, vy: 0.35 });
+}
+
+// ---- Spawn LLM Custom Voxel / Procedural Props ----
+function addCustomProps(props) {
+  for (const pr of (props || [])) {
+    if ((pr.kind && pr.kind.toLowerCase() === 'sign') || pr.text) {
+      worldGroup.add(makeSignProp(pr));
+      continue;
+    }
+    if (pr.kit || pr.parts || (pr.kind && customObjectLibrary[pr.kind.toLowerCase()])) {
+      worldGroup.add(buildKitObject(pr, customObjectLibrary));
+      continue;
+    }
+    const w = pr.w || 1.2, h = pr.h || 1.2, d = pr.d || 1.2;
+    const col = pr.color || '#94a3b8';
+    const glow = pr.glow ? new THREE.Color(col).getHex() : 0x000000;
+    const mesh = makeBox(w, h, d, col, { tex: pr.tex || (pr.kind === 'crate' ? 'wood' : 'stone'), emissive: glow });
+    mesh.position.set(pr.x || 0, pr.y != null ? pr.y : h / 2, pr.z || 0);
+    worldGroup.add(mesh);
+  }
+}
+
+// ---- Custom Worlds (Qwen-generated, saved to worlds/*.json) ----
+let customWorldCache = {};
+
+function buildCustomWorld(data) {
+  scene.background = new THREE.Color(data.sky || '#8ecae6');
+  scene.fog = new THREE.Fog(new THREE.Color(data.fogColor || data.sky || '#8ecae6'), data.fogNear || 26, data.fogFar || 70);
+  sun.color.set(new THREE.Color(data.sunColor || '#ffe5b4'));
+  sun.intensity = data.sunIntensity || 1.45;
+  for (const part of (data.parts || [])) {
+    const mesh = makeBuildMesh(part);
+    mesh.position.set(part.x || 0, part.y != null ? part.y : (part.h || 1) / 2, part.z || 0);
+    if (part.rotY) mesh.rotation.y = part.rotY;
+    if (part.group) mesh.userData.group = part.group;
+    worldGroup.add(mesh);
+  }
+}
+
+async function refreshCustomWorlds() {
+  try {
+    const r = await fetch('/api/worlds');
+    const d = await r.json();
+    customWorldCache = {};
+    for (const w of (d.worlds || [])) if (w && w.id) customWorldCache[w.id] = w;
+    const sel = document.getElementById('worldSelect');
+    const old = document.getElementById('customWorldsGroup');
+    if (old) old.remove();
+    const ids = Object.keys(customWorldCache);
+    if (ids.length) {
+      const og = document.createElement('optgroup');
+      og.id = 'customWorldsGroup';
+      og.label = 'Custom Worlds';
+      for (const id of ids) {
+        const o = document.createElement('option');
+        o.value = id;
+        o.textContent = 'World: ' + (customWorldCache[id].title || id);
+        og.appendChild(o);
+      }
+      sel.appendChild(og);
+    }
+  } catch (e) {}
+}
+
+// ---- Stop-motion world assembly ----
+let worldAsmQueue = [];    // meshes waiting to pop in
+let worldAsmAnims = [];    // {mesh, age, dur}
+let worldAsmClock = 0, worldAsmNext = 0;
+let worldAsmCallback = null;
+
+function assembleWorld(name, callback) {
+  buildWorld(name); // builds instantly (custom worlds resolved inside buildWorld)
+  buildPhase = 'assembling'; // keep stepBuild's build/reveal logic out of the way during world assembly
+  const ambientSet = new Set(ambientParticles);
+  worldAsmQueue = worldGroup.children.filter(c => !ambientSet.has(c));
+  worldAsmAnims = [];
+  worldAsmClock = 0; worldAsmNext = 0;
+  worldAsmCallback = callback || null;
+  for (const m of worldAsmQueue) m.scale.set(0.01, 0.01, 0.01);
+  // ambient particles appear immediately (they're atmosphere, not structure)
+}
+
+function stepWorldAssemble(dt) {
+  if (!worldAsmQueue.length && !worldAsmAnims.length) return;
+  worldAsmClock += dt;
+  // launch queued meshes fast (worlds have many parts — assemble briskly)
+  while (worldAsmQueue.length && worldAsmClock >= worldAsmNext) {
+    const m = worldAsmQueue.shift();
+    m.scale.set(0.01, 0.01, 0.01);
+    worldAsmAnims.push({ mesh: m, age: 0, dur: 0.22 });
+    worldAsmNext = worldAsmClock + 0.03;
+  }
+  // step pop-in animations (ease-out-back overshoot)
+  for (let i = worldAsmAnims.length - 1; i >= 0; i--) {
+    const a = worldAsmAnims[i];
+    a.age += dt;
+    const u = Math.min(1, a.age / a.dur);
+    const c1 = 1.70158, c3 = c1 + 1;
+    const s = 1 + c3 * Math.pow(u - 1, 3) + c1 * Math.pow(u - 1, 2);
+    a.mesh.scale.setScalar(Math.max(0.01, s));
+    if (u >= 1) { a.mesh.scale.setScalar(1); worldAsmAnims.splice(i, 1); }
+  }
+  if (!worldAsmQueue.length && !worldAsmAnims.length && worldAsmCallback) {
+    const cb = worldAsmCallback;
+    worldAsmCallback = null;
+    cb();
+  }
+}
+
+// ---- 5 Textured Procedural Voxel Worlds ----
+function buildWorld(name, customProps = []) {
+  while (worldGroup.children.length) worldGroup.remove(worldGroup.children[0]);
+  ambientParticles = [];
+  if (customWorldCache[name]) { buildCustomWorld(customWorldCache[name]); return; }
+
+  if (name === 'maple_street') {
+    scene.background = new THREE.Color(0x8ecae6);
+    scene.fog = new THREE.Fog(0x8ecae6, 26, 70);
+    sun.color.setHex(0xffe5b4); sun.intensity = 1.45;
+
+    const grass = makeBox(60, 0.6, 40, 0x5c9445, { tex: 'grass' }); grass.position.set(0, -0.3, -4); worldGroup.add(grass);
+    const walk = makeBox(60, 0.64, 3.2, 0xcbd5e1, { tex: 'stone' }); walk.position.set(0, -0.29, 0); worldGroup.add(walk);
+    const road = makeBox(60, 0.56, 7.0, 0x334155, { tex: 'stone' }); road.position.set(0, -0.32, 5.1); worldGroup.add(road);
+
+    for (let x = -18; x <= 18; x += 1.2) {
+      const p = makeBox(0.22, 1.5, 0.14, 0xf8fafc, { tex: 'wood' }); p.position.set(x, 0.75, -2.4); worldGroup.add(p);
+    }
+    const rail = makeBox(38, 0.14, 0.12, 0xf1f5f9, { tex: 'wood' }); rail.position.set(0, 1.1, -2.4); worldGroup.add(rail);
+
+    const leafColors = [0xd97706, 0xea580c, 0xdc2626, 0xf59e0b];
+    [-11, -4, 4.5, 11].forEach((tx, idx) => {
+      const trunk = makeBox(0.8, 3.6, 0.8, 0x6b4226, { tex: 'wood' }); trunk.position.set(tx, 1.8, -4.5); worldGroup.add(trunk);
+      const c1 = makeBox(3.6, 2.2, 3.6, leafColors[idx % leafColors.length], { tex: 'leaves' }); c1.position.set(tx, 4.3, -4.5); worldGroup.add(c1);
+      const c2 = makeBox(2.4, 1.6, 2.4, leafColors[(idx + 1) % leafColors.length], { tex: 'leaves' }); c2.position.set(tx, 5.7, -4.5); worldGroup.add(c2);
+    });
+
+    const house = makeBox(6.5, 4.2, 5.0, 0xc28e6b, { tex: 'brick' }); house.position.set(-7.5, 2.1, -9.5); worldGroup.add(house);
+    const roof = makeBox(7.2, 1.4, 5.6, 0x7f1d1d, { tex: 'wood' }); roof.position.set(-7.5, 4.8, -9.5); worldGroup.add(roof);
+    const win = makeBox(1.4, 1.2, 0.15, 0xfef08a, { emissive: 0x854d0e }); win.position.set(-7.5, 2.4, -6.95); worldGroup.add(win);
+
+    const hyd = makeBox(0.55, 1.05, 0.55, 0xdc2626, { tex: 'metal' }); hyd.position.set(2.0, 0.52, 1.2); worldGroup.add(hyd);
+    const hcap = makeBox(0.68, 0.2, 0.68, 0xb91c1c, { tex: 'metal' }); hcap.position.set(2.0, 1.08, 1.2); worldGroup.add(hcap);
+    const hside = makeBox(0.85, 0.22, 0.22, 0xef4444); hside.position.set(2.0, 0.72, 1.2); worldGroup.add(hside);
+
+    for (let i = 0; i < 40; i++) {
+      const lf = makeBox(0.18, 0.05, 0.18, leafColors[i % leafColors.length]);
+      lf.position.set((Math.random() - 0.5) * 26, 2 + Math.random() * 6, (Math.random() - 0.5) * 10);
+      lf.userData = { vy: -0.4 - Math.random() * 0.5, vx: 0.3 + Math.random() * 0.4, phase: Math.random() * 6 };
+      worldGroup.add(lf); ambientParticles.push(lf);
+    }
+  } else if (name === 'jade_arena') {
+    scene.background = new THREE.Color(0x0f172a);
+    scene.fog = new THREE.Fog(0x1e293b, 22, 65);
+    sun.color.setHex(0xe0f2fe); sun.intensity = 1.3;
+
+    const plat = new THREE.Mesh(
+      new THREE.CylinderGeometry(10.5, 9.2, 1.4, 16),
+      new THREE.MeshStandardMaterial({ map: makeVoxelTex('marble', 0xe2e8f0, 6, 6), roughness: 0.45 })
+    );
+    plat.position.set(0, -0.7, 0); plat.receiveShadow = true; worldGroup.add(plat);
+
+    const ring = new THREE.Mesh(
+      new THREE.CylinderGeometry(7.2, 7.2, 0.08, 16),
+      new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x0284c7, roughness: 0.3 })
+    );
+    ring.position.set(0, 0.02, 0); worldGroup.add(ring);
+
+    for (let i = 0; i < 6; i++) {
+      const ang = (i / 6) * Math.PI * 2 + 0.4;
+      const px = Math.cos(ang) * 9.0, pz = Math.sin(ang) * 9.0;
+      const pil = makeBox(1.0, 4.6, 1.0, 0x0f766e, { tex: 'marble' }); pil.position.set(px, 2.3, pz); worldGroup.add(pil);
+      const cry = makeBox(0.65, 1.1, 0.65, 0x7dd3fc, { emissive: 0x0ea5e9 }); cry.position.set(px, 5.3, pz); worldGroup.add(cry);
+    }
+
+    [[-16, -2, -20, 6, 14], [14, 1, -22, 7, 16], [0, -4, -26, 9, 18]].forEach(([x, y, z, w, h]) => {
+      const pk = makeBox(w, h, w, 0x1e3a5f, { tex: 'stone' }); pk.position.set(x, y, z); worldGroup.add(pk);
+      const cap = makeBox(w * 0.7, 2.0, w * 0.7, 0x10b981, { tex: 'leaves' }); cap.position.set(x, y + h / 2 + 0.8, z); worldGroup.add(cap);
+    });
+
+    for (let i = 0; i < 45; i++) {
+      const q = makeBox(0.14, 0.14, 0.14, 0x7dd3fc, { emissive: 0x38bdf8 });
+      q.position.set((Math.random() - 0.5) * 18, Math.random() * 6, (Math.random() - 0.5) * 16);
+      q.userData = { vy: 0.35 + Math.random() * 0.4, vx: 0, phase: Math.random() * 6 };
+      worldGroup.add(q); ambientParticles.push(q);
+    }
+  } else if (name === 'basement') {
+    scene.background = new THREE.Color(0x161210);
+    scene.fog = new THREE.Fog(0x161210, 14, 40);
+    sun.color.setHex(0xffd28a); sun.intensity = 1.05;
+
+    const floor = makeBox(24, 0.4, 18, 0x4b5563, { tex: 'stone' }); floor.position.set(0, -0.2, 0); worldGroup.add(floor);
+    const back = makeBox(24, 7, 0.5, 0x6b4226, { tex: 'wood' }); back.position.set(0, 3.5, -5.5); worldGroup.add(back);
+    const furn = makeBox(2.2, 3.6, 1.8, 0x64748b, { tex: 'metal' }); furn.position.set(-4.5, 1.8, -4.4); worldGroup.add(furn);
+    const mirr = makeBox(1.2, 2.6, 0.08, 0xbae6fd, { emissive: 0x1e293b, rough: 0.15 }); mirr.position.set(-4.5, 1.9, -3.45); worldGroup.add(mirr);
+    const bulb = makeBox(0.3, 0.35, 0.3, 0xfef08a, { emissive: 0xfacc15 }); bulb.position.set(0, 4.8, 0); worldGroup.add(bulb);
+    const bag = makeBox(1.1, 2.1, 1.1, 0x991b1b, { tex: 'brick' }); bag.position.set(2.5, 2.2, -1.5); worldGroup.add(bag);
+    const brk = makeBox(1.2, 1.8, 0.25, 0x334155, { tex: 'metal' }); brk.position.set(6.5, 2.1, -5.1); worldGroup.add(brk);
+    const puddle = makeBox(2.4, 0.04, 1.8, 0x38bdf8, { emissive: 0x0c4a6e, rough: 0.12 }); puddle.position.set(1.8, 0.02, 0.8); worldGroup.add(puddle);
+  } else if (name === 'sect_courtyard') {
+    scene.background = new THREE.Color(0xd97706);
+    scene.fog = new THREE.Fog(0x7c2d12, 24, 68);
+    sun.color.setHex(0xfde68a); sun.intensity = 1.4;
+    const fl = makeBox(34, 0.5, 26, 0x94a3b8, { tex: 'stone' }); fl.position.set(0, -0.25, 0); worldGroup.add(fl);
+    const gateL = makeBox(1.6, 6.2, 1.6, 0x991b1b, { tex: 'wood' }); gateL.position.set(-4.2, 3.1, -6); worldGroup.add(gateL);
+    const gateR = makeBox(1.6, 6.2, 1.6, 0x991b1b, { tex: 'wood' }); gateR.position.set(4.2, 3.1, -6); worldGroup.add(gateR);
+    const beam = makeBox(12.2, 1.3, 2.2, 0x7f1d1d, { tex: 'wood' }); beam.position.set(0, 6.4, -6); worldGroup.add(beam);
+  } else if (name === 'christmas_living_room') {
+    scene.background = new THREE.Color(0x141824);
+    scene.fog = new THREE.Fog(0x141824, 18, 46);
+    sun.color.setHex(0xffd89b); sun.intensity = 1.25;
+
+    // Warm wood floor + festive crimson rug + wood-paneled walls
+    const floor = makeBox(24, 0.4, 18, 0x7c4a21, { tex: 'wood' }); floor.position.set(0, -0.2, 0); worldGroup.add(floor);
+    const rug = makeBox(11, 0.06, 8, 0x991b1b, { tex: 'brick' }); rug.position.set(0, 0.03, 0.6); worldGroup.add(rug);
+    const backWall = makeBox(24, 8, 0.5, 0x5c3a21, { tex: 'wood' }); backWall.position.set(0, 4, -5.5); worldGroup.add(backWall);
+    const leftWall = makeBox(0.5, 8, 18, 0x4f311c, { tex: 'wood' }); leftWall.position.set(-7.5, 4, 0); worldGroup.add(leftWall);
+
+    // Brick Fireplace on left wall with glowing warm embers + stockings
+    const fp = makeBox(1.8, 3.8, 3.8, 0x8b3a2b, { tex: 'brick' }); fp.position.set(-6.6, 1.9, -1.2); worldGroup.add(fp);
+    const fireGlow = makeBox(0.6, 1.1, 1.8, 0xf97316, { emissive: 0xea580c }); fireGlow.position.set(-5.8, 0.7, -1.2); worldGroup.add(fireGlow);
+    const fireLight = new THREE.PointLight(0xff8c42, 2.2, 14); fireLight.position.set(-4.8, 1.5, -1.2); worldGroup.add(fireLight);
+    [-2.2, -1.2, -0.2].forEach((sz, idx) => {
+      const stock = makeBox(0.18, 0.65, 0.35, idx % 2 === 0 ? 0xdc2626 : 0x16a34a);
+      stock.position.set(-5.65, 2.9, sz); worldGroup.add(stock);
+    });
+
+    // Frosty Night Window on back-right wall
+    const winFrame = makeBox(3.4, 2.8, 0.2, 0xf8fafc, { tex: 'wood' }); winFrame.position.set(5.2, 3.4, -5.2); worldGroup.add(winFrame);
+    const winGlass = makeBox(2.9, 2.3, 0.24, 0x1e3a8a, { emissive: 0x172554 }); winGlass.position.set(5.2, 3.4, -5.18); worldGroup.add(winGlass);
+
+    // Giant Layered Voxel Christmas Tree at (0, 0, -2.5)
+    const trunk = makeBox(0.9, 1.5, 0.9, 0x5c3a21, { tex: 'wood' }); trunk.position.set(0, 0.75, -2.5); worldGroup.add(trunk);
+    [[4.2, 1.4, 1.7], [3.3, 1.3, 2.9], [2.4, 1.2, 4.0], [1.4, 1.1, 5.0]].forEach(([w, h, y]) => {
+      const tier = makeBox(w, h, w, 0x166534, { tex: 'leaves' }); tier.position.set(0, y, -2.5); worldGroup.add(tier);
+    });
+    // Glowing Golden Star on top!
+    const star = makeBox(0.65, 0.65, 0.65, 0xfef08a, { emissive: 0xfacc15 }); star.position.set(0, 5.9, -2.5); star.rotation.set(0.4, 0.4, 0.4); worldGroup.add(star);
+    const treeLight = new THREE.PointLight(0xfde047, 1.6, 12); treeLight.position.set(0, 4.2, -1.2); worldGroup.add(treeLight);
+
+    // Glowing Voxel Ornaments
+    const ornCols = [0xef4444, 0xfacc15, 0x38bdf8, 0xf472b6];
+    [[-1.6, 1.8, -0.7], [1.6, 1.9, -0.8], [-1.1, 3.0, -1.0], [1.2, 3.1, -1.1], [0.0, 2.5, -0.6], [-0.7, 4.1, -1.4], [0.8, 4.2, -1.4], [0.0, 4.8, -1.7]].forEach(([ox, oy, oz], i) => {
+      const c = ornCols[i % ornCols.length];
+      const o = makeBox(0.28, 0.28, 0.28, c, { emissive: c }); o.position.set(ox, oy, oz); worldGroup.add(o);
+    });
+
+    // Pile of Colorful Wrapped Presents under the tree
+    [[-1.4, 0.45, -1.1, 1.1, 0.9, 1.0, 0xef4444], [0.2, 0.55, -0.9, 1.4, 1.1, 1.2, 0x2563eb], [1.6, 0.38, -1.2, 0.9, 0.75, 0.9, 0xeab308], [-0.6, 0.3, -0.3, 0.7, 0.6, 0.7, 0xa855f7], [1.1, 0.3, -0.4, 0.75, 0.55, 0.75, 0x10b981]].forEach(([px, py, pz, pw, ph, pd, pcol]) => {
+      const box = makeBox(pw, ph, pd, pcol); box.position.set(px, py, pz); worldGroup.add(box);
+      const rib = makeBox(pw + 0.04, ph + 0.04, 0.14, 0xfef08a); rib.position.set(px, py, pz); worldGroup.add(rib);
+    });
+
+    // Gentle floating warm fireplace/snow sparkles
+    for (let i = 0; i < 30; i++) {
+      const sp = makeBox(0.1, 0.1, 0.1, 0xfef08a, { emissive: 0xf59e0b });
+      sp.position.set((Math.random() - 0.5) * 14, 0.5 + Math.random() * 5, (Math.random() - 0.5) * 8);
+      sp.userData = { vy: 0.18 + Math.random() * 0.25, vx: 0, phase: Math.random() * 6 };
+      worldGroup.add(sp); ambientParticles.push(sp);
+    }
+  } else if (name === 'voxel_city') {
+    scene.background = new THREE.Color(0x7dd3fc);
+    scene.fog = new THREE.Fog(0x7dd3fc, 32, 88);
+    sun.color.setHex(0xfff5d6); sun.intensity = 1.45;
+
+    // Wide Downtown Road + Yellow Dashed Lines + Sidewalks
+    const road = makeBox(60, 0.5, 10, 0x334155, { tex: 'stone' }); road.position.set(0, -0.25, 0); worldGroup.add(road);
+    for (let x = -22; x <= 22; x += 3.2) {
+      const dash = makeBox(1.6, 0.05, 0.25, 0xfacc15); dash.position.set(x, 0.02, 0); worldGroup.add(dash);
+    }
+    const swN = makeBox(60, 0.6, 6, 0xcbd5e1, { tex: 'stone' }); swN.position.set(0, -0.22, -7.8); worldGroup.add(swN);
+    const swS = makeBox(60, 0.6, 6, 0xcbd5e1, { tex: 'stone' }); swS.position.set(0, -0.22, 7.8); worldGroup.add(swS);
+
+    // Colorful Towering Voxel Skyscrapers along back sidewalk
+    const bldgs = [
+      [-14, 11, -11, 5.5, 5, 0x475569, 'metal'],
+      [-7.5, 15, -11.5, 5.2, 5.5, 0xb45309, 'brick'],
+      [-1.0, 12, -11, 5.6, 5, 0x0f766e, 'stone'],
+      [5.5, 17, -11.5, 5.4, 5.5, 0x3b82f6, 'metal'],
+      [12.2, 13, -11, 5.5, 5, 0x991b1b, 'brick'],
+    ];
+    for (const [bx, bh, bz, bw, bd, bcol, btex] of bldgs) {
+      const b = makeBox(bw, bh, bd, bcol, { tex: btex }); b.position.set(bx, bh / 2, bz); worldGroup.add(b);
+      for (let wy = 2.5; wy < bh - 1.5; wy += 2.2) {
+        for (let wx = -bw / 2 + 1.1; wx <= bw / 2 - 1.1; wx += 1.8) {
+          const w = makeBox(0.9, 1.1, 0.14, 0xfef08a, { emissive: 0xca8a04 });
+          w.position.set(bx + wx, wy, bz + bd / 2 + 0.05); worldGroup.add(w);
+        }
+      }
+    }
+
+    // Streetlamps & Traffic Light & Parked Voxel Car
+    [-9, 0, 9].forEach(lx => {
+      const pole = makeBox(0.24, 5.2, 0.24, 0x1e293b, { tex: 'metal' }); pole.position.set(lx, 2.6, -5.4); worldGroup.add(pole);
+      const lamp = makeBox(0.7, 0.35, 0.7, 0xfef08a, { emissive: 0xfacc15 }); lamp.position.set(lx, 5.2, -5.0); worldGroup.add(lamp);
+    });
+    const carBody = makeBox(3.0, 0.9, 1.6, 0xef4444, { tex: 'metal' }); carBody.position.set(-10.5, 0.65, -3.4); worldGroup.add(carBody);
+    const carTop = makeBox(1.6, 0.7, 1.4, 0xbae6fd); carTop.position.set(-10.5, 1.4, -3.4); worldGroup.add(carTop);
+    const iceCream = makeBox(3.2, 1.8, 1.8, 0xf8fafc); iceCream.position.set(11.0, 1.0, -3.4); worldGroup.add(iceCream);
+    const iceStripe = makeBox(3.25, 0.45, 1.85, 0xf472b6); iceStripe.position.set(11.0, 1.1, -3.4); worldGroup.add(iceStripe);
+  } else if (name === 'deep_space') {
+    scene.background = new THREE.Color(0x02040a);
+    scene.fog = new THREE.Fog(0x02040a, 55, 160);
+    sun.color.setHex(0xe0f2fe); sun.intensity = 1.6;
+    for (let i = 0; i < 180; i++) {
+      const sz = 0.12 + Math.random() * 0.18;
+      const star = makeBox(sz, sz, sz, 0xffffff, { emissive: i % 5 === 0 ? 0x93c5fd : 0xe2e8f0 });
+      star.position.set((Math.random() - 0.5) * 120, (Math.random() - 0.5) * 70, (Math.random() - 0.5) * 120);
+      worldGroup.add(star);
+    }
+    // Distant ringed gas giant
+    const planet = new THREE.Mesh(
+      new THREE.SphereGeometry(9, 20, 16),
+      new THREE.MeshStandardMaterial({ color: 0x1e3a5f, roughness: 0.8 })
+    );
+    planet.position.set(-28, 12, -55); worldGroup.add(planet);
+    const pRing = new THREE.Mesh(
+      new THREE.TorusGeometry(13.5, 0.9, 6, 36),
+      new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.7 })
+    );
+    pRing.position.copy(planet.position); pRing.rotation.set(1.25, 0.3, 0); worldGroup.add(pRing);
+  } else if (name === 'cockpit') { // enclosed procedural starship bridge interior!
+    scene.background = new THREE.Color(0x02040a);
+    scene.fog = new THREE.Fog(0x02040a, 35, 110);
+    sun.color.setHex(0x93c5fd); sun.intensity = 0.85;
+
+    // Deck floor + grated walkway + bulkhead side & rear walls
+    const fl = makeBox(11, 0.35, 11, 0x1e293b, { tex: 'metal', metal: 0.65, rough: 0.5 }); fl.position.set(0, -0.18, 0.5); worldGroup.add(fl);
+    const grate = makeBox(4.2, 0.06, 9.0, 0x334155, { tex: 'metal', metal: 0.75 }); grate.position.set(0, 0.03, 0.5); worldGroup.add(grate);
+    const wallL = makeBox(0.4, 5.2, 11, 0x1e293b, { tex: 'metal', metal: 0.6 }); wallL.position.set(-5.3, 2.6, 0.5); worldGroup.add(wallL);
+    const wallR = makeBox(0.4, 5.2, 11, 0x1e293b, { tex: 'metal', metal: 0.6 }); wallR.position.set(5.3, 2.6, 0.5); worldGroup.add(wallR);
+    const wallBack = makeBox(11, 5.2, 0.4, 0x1e293b, { tex: 'metal', metal: 0.6 }); wallBack.position.set(0, 2.6, 5.8); worldGroup.add(wallBack);
+    // Airlock door on back wall
+    const airlock = makeBox(2.4, 3.2, 0.25, 0x475569, { tex: 'metal', metal: 0.7 }); airlock.position.set(0, 1.6, 5.5); worldGroup.add(airlock);
+    const airLight = makeBox(1.2, 0.16, 0.12, 0x22c55e, { emissive: 0x16a34a }); airLight.position.set(0, 3.35, 5.45); worldGroup.add(airLight);
+
+    // Ribbed ceiling arches + Overhead chunky toggle-switch console!
+    const ceil = makeBox(11, 0.35, 9.5, 0x0f172a, { tex: 'metal', metal: 0.7 }); ceil.position.set(0, 5.1, 1.2); worldGroup.add(ceil);
+    for (const rz of [-3.2, -0.5, 2.2]) {
+      const ribL = makeBox(0.35, 5.1, 0.4, 0x334155, { tex: 'metal' }); ribL.position.set(-4.95, 2.55, rz); worldGroup.add(ribL);
+      const ribR = makeBox(0.35, 5.1, 0.4, 0x334155, { tex: 'metal' }); ribR.position.set(4.95, 2.55, rz); worldGroup.add(ribR);
+      const ribT = makeBox(10.2, 0.35, 0.4, 0x334155, { tex: 'metal' }); ribT.position.set(0, 4.85, rz); worldGroup.add(ribT);
+    }
+    const overhead = makeBox(4.4, 0.42, 1.1, 0x334155, { tex: 'metal', metal: 0.7 }); overhead.position.set(0, 4.4, -1.6); overhead.rotation.x = 0.3; worldGroup.add(overhead);
+    [-1.4, -0.7, 0, 0.7, 1.4].forEach((sx, i) => {
+      const sw = makeBox(0.14, 0.22, 0.14, i % 2 === 0 ? 0xf59e0b : 0x38bdf8, { emissive: i % 2 === 0 ? 0xd97706 : 0x0284c7 });
+      sw.position.set(sx, 4.18, -1.55); worldGroup.add(sw);
+    });
+
+    // Armored Panoramic Viewport Frame (heavy mullions looking out into space)
+    const vpBottom = makeBox(10.6, 1.15, 0.5, 0x1e293b, { tex: 'metal', metal: 0.7 }); vpBottom.position.set(0, 0.55, -4.6); worldGroup.add(vpBottom);
+    const vpTop = makeBox(10.6, 0.7, 0.5, 0x1e293b, { tex: 'metal', metal: 0.7 }); vpTop.position.set(0, 4.8, -4.6); worldGroup.add(vpTop);
+    for (const mx of [-4.8, -2.1, 2.1, 4.8]) {
+      const mull = makeBox(0.28, 4.3, 0.35, 0x334155, { tex: 'metal', metal: 0.8 }); mull.position.set(mx, 2.7, -4.5); worldGroup.add(mull);
+    }
+
+    // Wraparound U-Shaped Pilot Console + Glowing CRT Instruments + Flight Joystick + Florida Postcard!
+    const dash = makeBox(6.4, 1.15, 1.6, 0x334155, { tex: 'metal', metal: 0.65 }); dash.position.set(0, 0.58, -3.2); worldGroup.add(dash);
+    const wingL = makeBox(1.4, 1.05, 2.6, 0x334155, { tex: 'metal', metal: 0.65 }); wingL.position.set(-2.9, 0.52, -1.7); worldGroup.add(wingL);
+    const wingR = makeBox(1.4, 1.05, 2.6, 0x334155, { tex: 'metal', metal: 0.65 }); wingR.position.set(2.9, 0.52, -1.7); worldGroup.add(wingR);
+
+    const crt1 = makeBox(1.9, 0.75, 0.14, 0x22d3ee, { emissive: 0x0891b2 }); crt1.position.set(-1.6, 1.38, -2.9); crt1.rotation.x = -0.35; worldGroup.add(crt1);
+    const crt2 = makeBox(1.9, 0.75, 0.14, 0xfbbf24, { emissive: 0xb45309 }); crt2.position.set(1.6, 1.38, -2.9); crt2.rotation.x = -0.35; worldGroup.add(crt2);
+    const radar = new THREE.Mesh(new THREE.TorusGeometry(0.35, 0.05, 8, 20), new THREE.MeshStandardMaterial({ color: 0x34d399, emissive: 0x10b981 }));
+    radar.position.set(0, 1.38, -2.85); radar.rotation.x = -0.35; worldGroup.add(radar);
+    // Faded Florida beach postcard taped to the dash!
+    const card = makeBox(0.45, 0.32, 0.04, 0xfde68a, { emissive: 0x38bdf8 }); card.position.set(0.65, 1.24, -2.55); card.rotation.set(-0.4, 0, 0.08); worldGroup.add(card);
+    // Salvaged flight joystick
+    const stickBase = makeBox(0.35, 0.15, 0.35, 0x0f172a); stickBase.position.set(0.0, 1.18, -2.25); worldGroup.add(stickBase);
+    const stick = makeBox(0.1, 0.58, 0.1, 0x94a3b8, { metal: 0.8 }); stick.position.set(0.0, 1.48, -2.2); stick.rotation.x = 0.2; worldGroup.add(stick);
+
+    // High-back worn leather Pilot Chair
+    const seat = makeBox(1.25, 0.25, 1.15, 0x5c3a21, { tex: 'wood' }); seat.position.set(0, 0.55, -0.8); worldGroup.add(seat);
+    const backC = makeBox(1.25, 1.55, 0.25, 0x5c3a21, { tex: 'wood' }); backC.position.set(0, 1.35, -0.25); worldGroup.add(backC);
+    const cockLight = new THREE.PointLight(0x38bdf8, 1.6, 12); cockLight.position.set(0, 2.8, -2.0); worldGroup.add(cockLight);
+
+    // Rotating Rusted Station + Starfield visible outside the armored viewport!
+    const st = buildKitObject({ kit: 'space_station', color: '#7c2d12', x: 3.5, y: 3.0, z: -26, scale: 1.0 }, customObjectLibrary);
+    worldGroup.add(st);
+    for (let i = 0; i < 80; i++) {
+      const star = makeBox(0.16, 0.16, 0.16, 0xffffff, { emissive: 0xe2e8f0 });
+      star.position.set((Math.random() - 0.5) * 65, (Math.random() - 0.2) * 35, -32 - Math.random() * 25);
+      worldGroup.add(star);
+    }
+  } else if (name === 'city_park') {
+    scene.background = new THREE.Color(0x93c5fd);
+    scene.fog = new THREE.Fog(0x93c5fd, 28, 75);
+    sun.color.setHex(0xfff1d6); sun.intensity = 1.45;
+
+    const lawn = makeBox(60, 0.6, 50, 0x4d8b31, { tex: 'grass' }); lawn.position.set(0, -0.3, 0); worldGroup.add(lawn);
+    const pathX = makeBox(48, 0.64, 3.4, 0xd6d3d1, { tex: 'stone' }); pathX.position.set(0, -0.29, 0.6); worldGroup.add(pathX);
+    const pathZ = makeBox(3.2, 0.64, 36, 0xd6d3d1, { tex: 'stone' }); pathZ.position.set(0, -0.29, 0); worldGroup.add(pathZ);
+
+    // Park pond with lily pads & a cute voxel duck
+    const pond = makeBox(9.5, 0.16, 6.2, 0x0284c7, { rough: 0.15, metal: 0.35 }); pond.position.set(-8.5, 0.02, -6.5); worldGroup.add(pond);
+    const rim = makeBox(10.2, 0.22, 6.8, 0x94a3b8, { tex: 'stone' }); rim.position.set(-8.5, -0.04, -6.5); worldGroup.add(rim);
+    [[-10.2, -5.8], [-7.2, -7.4], [-9.0, -7.8]].forEach(([lx, lz]) => {
+      const pad = makeBox(0.85, 0.06, 0.85, 0x16a34a); pad.position.set(lx, 0.12, lz); worldGroup.add(pad);
+    });
+    const duckB = makeBox(0.55, 0.32, 0.72, 0xfacc15); duckB.position.set(-7.8, 0.22, -6.2); worldGroup.add(duckB);
+    const duckH = makeBox(0.34, 0.34, 0.34, 0xfacc15); duckH.position.set(-7.8, 0.48, -5.9); worldGroup.add(duckH);
+
+    // Two stone Chess Tables with checkered boards, chess pieces & stools!
+    for (const cx of [3.8, 8.2]) {
+      const ped = makeBox(0.65, 0.9, 0.65, 0x94a3b8, { tex: 'stone' }); ped.position.set(cx, 0.45, -2.6); worldGroup.add(ped);
+      const top = makeBox(1.85, 0.14, 1.85, 0xcbd5e1, { tex: 'marble' }); top.position.set(cx, 0.94, -2.6); worldGroup.add(top);
+      for (let r = 0; r < 4; r++) {
+        for (let c = 0; c < 4; c++) {
+          const sq = makeBox(0.32, 0.04, 0.32, (r + c) % 2 === 0 ? 0xf8fafc : 0x1e293b);
+          sq.position.set(cx - 0.48 + c * 0.32, 1.03, -2.6 - 0.48 + r * 0.32); worldGroup.add(sq);
+        }
+      }
+      // Chess pieces
+      [[-0.35, -0.35, 0xf8fafc], [0.25, -0.35, 0xf8fafc], [-0.25, 0.35, 0x0f172a], [0.35, 0.25, 0x0f172a]].forEach(([px, pz, col]) => {
+        const pc = makeBox(0.14, 0.28, 0.14, col); pc.position.set(cx + px, 1.18, -2.6 + pz); worldGroup.add(pc);
+      });
+      for (const sx of [-1.45, 1.45]) {
+        const st = makeBox(0.62, 0.55, 0.62, 0x64748b, { tex: 'stone' }); st.position.set(cx + sx, 0.28, -2.6); worldGroup.add(st);
+      }
+    }
+
+    // Park benches & vintage lamp posts
+    for (const bx of [-4.5, 4.8]) {
+      const seat = makeBox(2.6, 0.16, 0.72, 0x92400e, { tex: 'wood' }); seat.position.set(bx, 0.55, 3.0); worldGroup.add(seat);
+      const back = makeBox(2.6, 0.62, 0.14, 0x92400e, { tex: 'wood' }); back.position.set(bx, 0.92, 3.32); worldGroup.add(back);
+      const pole = makeBox(0.18, 3.8, 0.18, 0x1e293b, { tex: 'metal' }); pole.position.set(bx + 2.0, 1.9, 3.0); worldGroup.add(pole);
+      const globe = makeBox(0.45, 0.45, 0.45, 0xfef08a, { emissive: 0xf59e0b }); globe.position.set(bx + 2.0, 4.0, 3.0); worldGroup.add(globe);
+    }
+
+    // Park trees + distant city skyline backdrop
+    [[-12, -2], [-2, -9], [6, -9.5], [13, -3], [-13, 6], [12, 6]].forEach(([tx, tz]) => {
+      const tr = makeBox(0.75, 3.6, 0.75, 0x6b4226, { tex: 'wood' }); tr.position.set(tx, 1.8, tz); worldGroup.add(tr);
+      const c1 = makeBox(3.4, 2.2, 3.4, 0x2f855a, { tex: 'leaves' }); c1.position.set(tx, 4.3, tz); worldGroup.add(c1);
+      const c2 = makeBox(2.2, 1.5, 2.2, 0x38a169, { tex: 'leaves' }); c2.position.set(tx, 5.6, tz); worldGroup.add(c2);
+    });
+    for (let i = -20; i <= 20; i += 6.5) {
+      const h = 8 + ((Math.abs(i) * 3) % 9);
+      const bld = makeBox(5.2, h, 4.5, 0x64748b, { tex: 'stone' }); bld.position.set(i, h / 2, -20); worldGroup.add(bld);
+    }
+  } else if (name === 'cafe_interior') {
+    scene.background = new THREE.Color(0x271c16);
+    scene.fog = new THREE.Fog(0x271c16, 18, 45);
+    sun.color.setHex(0xffedd5); sun.intensity = 1.05;
+
+    const fl = makeBox(16, 0.3, 14, 0x78492a, { tex: 'wood' }); fl.position.set(0, -0.15, 0); worldGroup.add(fl);
+    const backW = makeBox(16, 5.4, 0.4, 0x9a3412, { tex: 'brick' }); backW.position.set(0, 2.7, -6.5); worldGroup.add(backW);
+    const leftW = makeBox(0.4, 5.4, 14, 0xfef3c7, { tex: 'stone' }); leftW.position.set(-7.8, 2.7, 0); worldGroup.add(leftW);
+    const rightW = makeBox(0.4, 5.4, 14, 0xfef3c7, { tex: 'stone' }); rightW.position.set(7.8, 2.7, 0); worldGroup.add(rightW);
+    const ceil = makeBox(16, 0.3, 14, 0x3f2a1d, { tex: 'wood' }); ceil.position.set(0, 5.4, 0); worldGroup.add(ceil);
+
+    // Coffee Counter + Chrome Espresso Machine + Menu Board + Pastry Case
+    const counter = makeBox(8.6, 1.18, 1.4, 0x451a03, { tex: 'wood' }); counter.position.set(0, 0.59, -3.8); worldGroup.add(counter);
+    const cTop = makeBox(8.8, 0.12, 1.55, 0xe2e8f0, { tex: 'marble' }); cTop.position.set(0, 1.24, -3.8); worldGroup.add(cTop);
+    const esp = makeBox(1.5, 0.95, 0.85, 0xcbd5e1, { tex: 'metal', metal: 0.75, rough: 0.25 }); esp.position.set(-1.6, 1.75, -3.9); worldGroup.add(esp);
+    const espGlow = makeBox(0.6, 0.14, 0.12, 0x22c55e, { emissive: 0x16a34a }); espGlow.position.set(-1.6, 2.05, -3.45); worldGroup.add(espGlow);
+    const pastry = makeBox(1.8, 0.72, 0.9, 0xbae6fd, { rough: 0.15, metal: 0.2 }); pastry.position.set(2.0, 1.65, -3.8); worldGroup.add(pastry);
+    const menu = makeBox(4.8, 1.5, 0.14, 0x111827); menu.position.set(0, 3.6, -6.2); worldGroup.add(menu);
+
+    // Cafe tables & warm hanging pendant lights
+    for (const [tx, tz] of [[-4.2, 0.8], [4.2, 0.8], [-4.2, 4.2], [4.2, 4.2]]) {
+      const leg = makeBox(0.24, 0.95, 0.24, 0x1e293b, { tex: 'metal' }); leg.position.set(tx, 0.48, tz); worldGroup.add(leg);
+      const ttop = makeBox(1.6, 0.12, 1.6, 0xd97706, { tex: 'wood' }); ttop.position.set(tx, 0.98, tz); worldGroup.add(ttop);
+      const lamp = makeBox(0.42, 0.35, 0.42, 0xfef08a, { emissive: 0xf59e0b }); lamp.position.set(tx, 3.8, tz); worldGroup.add(lamp);
+    }
+    const cafeLight = new THREE.PointLight(0xffedd5, 1.7, 18); cafeLight.position.set(0, 4.2, -1.0); worldGroup.add(cafeLight);
+  } else if (name === 'tavern') {
+    scene.background = new THREE.Color(0x1c120c);
+    scene.fog = new THREE.Fog(0x1c120c, 16, 42);
+    sun.color.setHex(0xfdba74); sun.intensity = 0.85;
+
+    const fl = makeBox(18, 0.3, 16, 0x5c3a21, { tex: 'wood' }); fl.position.set(0, -0.15, 0); worldGroup.add(fl);
+    const backW = makeBox(18, 5.6, 0.5, 0x475569, { tex: 'stone' }); backW.position.set(0, 2.8, -7.2); worldGroup.add(backW);
+    const leftW = makeBox(0.5, 5.6, 16, 0x451a03, { tex: 'wood' }); leftW.position.set(-8.6, 2.8, 0); worldGroup.add(leftW);
+    const rightW = makeBox(0.5, 5.6, 16, 0x451a03, { tex: 'wood' }); rightW.position.set(8.6, 2.8, 0); worldGroup.add(rightW);
+    // Stone Hearth & Glowing Fireplace
+    const hearth = makeBox(3.4, 3.8, 1.2, 0x64748b, { tex: 'stone' }); hearth.position.set(-5.0, 1.9, -6.5); worldGroup.add(hearth);
+    const fire = makeBox(1.8, 1.2, 0.5, 0xf97316, { emissive: 0xea580c }); fire.position.set(-5.0, 0.75, -5.9); worldGroup.add(fire);
+    const fLight = new THREE.PointLight(0xf97316, 2.4, 15); fLight.position.set(-5.0, 1.8, -4.6); worldGroup.add(fLight);
+    // Wooden Bar & Barrels
+    const bar = makeBox(7.2, 1.2, 1.4, 0x78350f, { tex: 'wood' }); bar.position.set(2.5, 0.6, -4.2); worldGroup.add(bar);
+    for (const bx of [0.2, 2.4, 4.6]) {
+      const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.45, 1.1, 10), new THREE.MeshStandardMaterial({ color: 0x92400e, roughness: 0.8 }));
+      barrel.position.set(bx, 0.55, -6.1); worldGroup.add(barrel);
+    }
+    // Round Tavern Tables + Lanterns
+    for (const [tx, tz] of [[-3.5, 1.5], [3.5, 1.5]]) {
+      const tbl = new THREE.Mesh(new THREE.CylinderGeometry(1.15, 1.15, 0.16, 12), new THREE.MeshStandardMaterial({ color: 0x78350f, roughness: 0.8 }));
+      tbl.position.set(tx, 0.95, tz); worldGroup.add(tbl);
+      const ped = makeBox(0.32, 0.95, 0.32, 0x451a03, { tex: 'wood' }); ped.position.set(tx, 0.48, tz); worldGroup.add(ped);
+      const lant = makeBox(0.28, 0.36, 0.28, 0xfef08a, { emissive: 0xf59e0b }); lant.position.set(tx, 1.22, tz); worldGroup.add(lant);
+    }
+    for (let i = 0; i < 20; i++) {
+      const emb = makeBox(0.1, 0.1, 0.1, 0xfb923c, { emissive: 0xf97316 });
+      emb.position.set(-5.0 + (Math.random() - 0.5) * 1.6, 0.6 + Math.random() * 2.4, -5.7 + Math.random() * 0.6);
+      emb.userData = { vy: 0.6 + Math.random() * 0.6, vx: 0, phase: Math.random() * 6 };
+      worldGroup.add(emb); ambientParticles.push(emb);
+    }
+  } else if (name === 'sect_hall') {
+    scene.background = new THREE.Color(0x111827);
+    scene.fog = new THREE.Fog(0x111827, 22, 58);
+    sun.color.setHex(0xfef3c7); sun.intensity = 1.25;
+
+    const fl = makeBox(24, 0.4, 24, 0xd1d5db, { tex: 'marble' }); fl.position.set(0, -0.2, 0); worldGroup.add(fl);
+    const carpet = makeBox(4.0, 0.06, 20, 0x991b1b); carpet.position.set(0, 0.03, 0); worldGroup.add(carpet);
+    // Elevated Dais & Grand Throne
+    const dais = makeBox(8.5, 0.7, 5.2, 0xe2e8f0, { tex: 'marble' }); dais.position.set(0, 0.35, -7.2); worldGroup.add(dais);
+    const throneSeat = makeBox(2.2, 0.8, 1.6, 0x7f1d1d, { tex: 'wood' }); throneSeat.position.set(0, 1.1, -8.0); worldGroup.add(throneSeat);
+    const throneBack = makeBox(2.4, 3.2, 0.35, 0xb45309, { tex: 'metal', metal: 0.5 }); throneBack.position.set(0, 2.4, -8.7); worldGroup.add(throneBack);
+    // Tall Crimson Pillars + Gold Sect Banners + Glowing Braziers
+    for (const px of [-6.5, 6.5]) {
+      for (const pz of [-6, 0, 6]) {
+        const pil = makeBox(1.1, 7.2, 1.1, 0x991b1b, { tex: 'wood' }); pil.position.set(px, 3.6, pz); worldGroup.add(pil);
+        const cap = makeBox(1.4, 0.4, 1.4, 0xf59e0b, { tex: 'metal', metal: 0.5 }); cap.position.set(px, 7.2, pz); worldGroup.add(cap);
+      }
+      const banner = makeBox(0.14, 4.2, 1.4, 0x0f766e, { emissive: 0x0d9488 }); banner.position.set(px * 0.85, 4.5, -6.0); worldGroup.add(banner);
+      const braz = makeBox(1.0, 1.1, 1.0, 0x78350f, { tex: 'metal' }); braz.position.set(px * 0.52, 0.55, -3.2); worldGroup.add(braz);
+      const flame = makeBox(0.65, 0.65, 0.65, 0x38bdf8, { emissive: 0x0284c7 }); flame.position.set(px * 0.52, 1.35, -3.2); worldGroup.add(flame);
+    }
+    const hallLight = new THREE.PointLight(0xfde68a, 1.8, 22); hallLight.position.set(0, 5.5, -5.5); worldGroup.add(hallLight);
+  } else if (name === 'farmstead') {
+    // Golden-hour fantasy farm: red barn, crop rows, fence, windmill, creek, twin moons
+    scene.background = new THREE.Color(0xffd9a3);
+    scene.fog = new THREE.Fog(0xffd9a3, 30, 80);
+    sun.color.setHex(0xffc978); sun.intensity = 1.5;
+
+    const grass = makeBox(64, 0.6, 44, 0x6da84f, { tex: 'grass' }); grass.position.set(0, -0.3, -6); worldGroup.add(grass);
+    const dirt = makeBox(64, 0.62, 2.6, 0x9a6b3f, { tex: 'stone' }); dirt.position.set(0, -0.28, 1.5); worldGroup.add(dirt);
+
+    // Red barn with gable roof, white doors & glowing hayloft window
+    const barn = makeBox(7.5, 4.6, 5.6, 0xb91c1c, { tex: 'wood' }); barn.position.set(-8.5, 2.3, -10); worldGroup.add(barn);
+    const roofL = makeBox(4.6, 0.5, 6.2, 0x7f1d1d, { tex: 'wood' }); roofL.position.set(-10.3, 5.4, -10); roofL.rotation.z = 0.62; worldGroup.add(roofL);
+    const roofR = makeBox(4.6, 0.5, 6.2, 0x7f1d1d, { tex: 'wood' }); roofR.position.set(-6.7, 5.4, -10); roofR.rotation.z = -0.62; worldGroup.add(roofR);
+    const gable = makeBox(3.4, 1.9, 5.7, 0x991b1b, { tex: 'wood' }); gable.position.set(-8.5, 5.3, -10); worldGroup.add(gable);
+    const doorL = makeBox(1.15, 2.7, 0.16, 0xf8fafc, { tex: 'wood' }); doorL.position.set(-9.15, 1.35, -7.15); worldGroup.add(doorL);
+    const doorR = makeBox(1.15, 2.7, 0.16, 0xf8fafc, { tex: 'wood' }); doorR.position.set(-7.85, 1.35, -7.15); worldGroup.add(doorR);
+    const loftWin = makeBox(1.0, 1.0, 0.15, 0xfef08a, { emissive: 0xb45309 }); loftWin.position.set(-8.5, 4.4, -7.15); worldGroup.add(loftWin);
+
+    // Farmhouse
+    const house = makeBox(5.6, 3.4, 4.4, 0xd6b48f, { tex: 'wood' }); house.position.set(9.5, 1.7, -11); worldGroup.add(house);
+    const hroof = makeBox(6.3, 1.2, 5.0, 0x6b4226, { tex: 'wood' }); hroof.position.set(9.5, 3.9, -11); worldGroup.add(hroof);
+    const hwin = makeBox(1.1, 1.0, 0.15, 0xfef08a, { emissive: 0x854d0e }); hwin.position.set(9.5, 1.9, -8.75); worldGroup.add(hwin);
+    const chimney = makeBox(0.7, 1.6, 0.7, 0x78350f, { tex: 'stone' }); chimney.position.set(11.2, 4.6, -11.8); worldGroup.add(chimney);
+
+    // Tilled crop field with rows of sprouts
+    const soil = makeBox(13, 0.5, 8.5, 0x6b4226, { tex: 'stone' }); soil.position.set(7.5, 0.0, -1.5); worldGroup.add(soil);
+    for (let rz = 0; rz < 5; rz++) {
+      for (let cx = 0; cx < 9; cx++) {
+        const sprout = makeBox(0.34, 0.55 + (rz % 2) * 0.15, 0.34, 0x3f9b2e, { tex: 'leaves' });
+        sprout.position.set(2.2 + cx * 1.35, 0.5, -4.9 + rz * 1.7); worldGroup.add(sprout);
+      }
+    }
+
+    // Split-rail fence along the front
+    for (let x = -20; x <= 20; x += 1.6) {
+      const p = makeBox(0.2, 1.3, 0.16, 0x8b5a2b, { tex: 'wood' }); p.position.set(x, 0.65, 3.6); worldGroup.add(p);
+    }
+    const rail1 = makeBox(41, 0.13, 0.1, 0xa97142, { tex: 'wood' }); rail1.position.set(0, 1.0, 3.6); worldGroup.add(rail1);
+    const rail2 = makeBox(41, 0.13, 0.1, 0xa97142, { tex: 'wood' }); rail2.position.set(0, 0.55, 3.6); worldGroup.add(rail2);
+
+    // Hay bales
+    [[-3.5, 2.2], [-2.2, 2.6], [-3.0, 0.9]].forEach(([hx, hz], i) => {
+      const bale = makeBox(1.1, 0.9, 0.9, 0xd9a441, { tex: 'leaves' }); bale.position.set(hx, 0.45 + (i === 2 ? 0.9 : 0), hz); worldGroup.add(bale);
+    });
+
+    // Windmill on a pole
+    const pole = makeBox(0.4, 6.5, 0.4, 0x8b5a2b, { tex: 'wood' }); pole.position.set(-16, 3.25, -6); worldGroup.add(pole);
+    const hub = makeBox(0.5, 0.5, 0.5, 0x78350f, { tex: 'metal' }); hub.position.set(-16, 6.3, -5.7); worldGroup.add(hub);
+    for (let b = 0; b < 4; b++) {
+      const ang = (b / 4) * Math.PI * 2;
+      const blade = makeBox(0.35, 2.6, 0.1, 0xf1f5f9, { tex: 'wood' });
+      blade.position.set(-16 + Math.sin(ang) * 1.4, 6.3 + Math.cos(ang) * 1.4, -5.65);
+      blade.rotation.z = -ang; worldGroup.add(blade);
+    }
+
+    // Creek at the far edge
+    const creek = makeBox(64, 0.5, 3.0, 0x3b82f6, { emissive: 0x1d4ed8 }); creek.position.set(0, -0.34, -16.5); worldGroup.add(creek);
+
+    // Twin moons (isekei sky)
+    const moon1 = makeBox(3.2, 3.2, 0.4, 0xfef9c3, { emissive: 0xfde047 }); moon1.position.set(-14, 17, -34); worldGroup.add(moon1);
+    const moon2 = makeBox(1.8, 1.8, 0.3, 0xe2e8f0, { emissive: 0x94a3b8 }); moon2.position.set(-9.5, 19.5, -34); worldGroup.add(moon2);
+
+    // Drifting pollen / fireflies
+    for (let i = 0; i < 30; i++) {
+      const m = makeBox(0.12, 0.12, 0.12, 0xfde68a, { emissive: 0xf59e0b });
+      m.position.set((Math.random() - 0.5) * 30, 0.5 + Math.random() * 4, (Math.random() - 0.5) * 16);
+      m.userData = { vy: 0.1 + Math.random() * 0.2, vx: 0.15 + Math.random() * 0.25, phase: Math.random() * 6 };
+      worldGroup.add(m); ambientParticles.push(m);
+    }
+  }
+  addCustomProps(customProps);
+}
+
+// ---- Expressive 2D Lego Face Texture ----
+function createFaceController(skinColor) {
+  const c = document.createElement('canvas'); c.width = 128; c.height = 128;
+  const ctx = c.getContext('2d');
+  const tex = new THREE.CanvasTexture(c); tex.magFilter = THREE.NearestFilter;
+
+  function draw(emotion = 'neutral', mouthOpen = 0, blink = false) {
+    ctx.fillStyle = skinColor || '#f1c27d';
+    ctx.fillRect(0, 0, 128, 128);
+    ctx.fillStyle = '#111827';
+    if (blink) {
+      ctx.fillRect(28, 52, 22, 5); ctx.fillRect(78, 52, 22, 5);
+    } else if (emotion === 'shocked') {
+      ctx.fillStyle = '#fff'; ctx.fillRect(26, 40, 26, 26); ctx.fillRect(76, 40, 26, 26);
+      ctx.fillStyle = '#111827'; ctx.fillRect(35, 49, 10, 10); ctx.fillRect(85, 49, 10, 10);
+    } else {
+      ctx.fillRect(32, 44, 16, 18); ctx.fillRect(80, 44, 16, 18);
+      ctx.fillStyle = '#fff'; ctx.fillRect(35, 46, 5, 5); ctx.fillRect(83, 46, 5, 5);
+    }
+    ctx.strokeStyle = '#1f2937'; ctx.lineWidth = 6; ctx.lineCap = 'round';
+    ctx.beginPath();
+    if (emotion === 'angry') { ctx.moveTo(26, 30); ctx.lineTo(52, 40); ctx.moveTo(102, 30); ctx.lineTo(76, 40); }
+    else if (emotion === 'shocked') { ctx.moveTo(26, 26); ctx.lineTo(52, 24); ctx.moveTo(76, 24); ctx.lineTo(102, 26); }
+    else if (emotion === 'smug') { ctx.moveTo(26, 36); ctx.lineTo(52, 36); ctx.moveTo(76, 32); ctx.lineTo(102, 24); }
+    else { ctx.moveTo(28, 34); ctx.lineTo(50, 34); ctx.moveTo(78, 34); ctx.lineTo(100, 34); }
+    ctx.stroke();
+
+    ctx.fillStyle = '#7f1d1d';
+    if (mouthOpen > 0.14) {
+      const mh = Math.min(26, 8 + mouthOpen * 26);
+      ctx.fillRect(46, 82, 36, mh);
+      ctx.fillStyle = '#fff'; ctx.fillRect(50, 82, 28, 5);
+    } else if (emotion === 'happy' || emotion === 'smug') {
+      ctx.strokeStyle = '#111827'; ctx.lineWidth = 6;
+      ctx.beginPath(); ctx.arc(64, 80, 16, 0.15 * Math.PI, 0.85 * Math.PI); ctx.stroke();
+    } else if (emotion === 'angry') { ctx.fillStyle = '#111827'; ctx.fillRect(46, 88, 36, 7); }
+    else if (emotion === 'shocked') { ctx.fillStyle = '#111827'; ctx.beginPath(); ctx.arc(64, 92, 11, 0, Math.PI * 2); ctx.fill(); }
+    else { ctx.fillStyle = '#111827'; ctx.fillRect(50, 88, 28, 5); }
+    tex.needsUpdate = true;
+  }
+  draw();
+  return { tex, draw };
+}
+
+function buildActor(spec) {
+  const root = new THREE.Group();
+  root.position.set(spec.x || 0, spec.floatY || 0, spec.z || 0);
+  root.rotation.y = spec.rotY || 0;
+  const sc = spec.scale || 1.0;
+  root.scale.set(sc, sc, sc);
+
+  const skin = spec.skinColor || '#f1c27d';
+  const face = createFaceController(skin);
+
+  if (spec.isDino) {
+    // Articulated Voxel T-Rex with hinged chomping jaw, tiny arms, heavy legs & swaying tail!
+    const col = spec.shirtColor || '#2e7d32';
+    const dark = spec.pantsColor || '#1b5e20';
+    const belly = spec.skinColor || '#66bb6a';
+    const body = makeBox(1.35, 1.25, 1.9, col, { tex: 'leaves' }); body.position.set(0, 1.65, 0); body.rotation.x = -0.22; root.add(body);
+    const chest = makeBox(1.1, 0.9, 1.4, belly); chest.position.set(0, 1.35, 0.2); root.add(chest);
+
+    const headGrp = new THREE.Group(); headGrp.position.set(0, 2.55, 1.05); root.add(headGrp);
+    const skull = makeBox(1.1, 0.72, 1.35, col, { tex: 'leaves' }); skull.position.set(0, 0.22, 0.35); headGrp.add(skull);
+    const jaw = makeBox(0.98, 0.32, 1.2, dark); jaw.position.set(0, -0.25, 0.35); headGrp.add(jaw);
+    // Glowing yellow Dino eyes
+    const eyeL = makeBox(0.12, 0.22, 0.22, 0xfacc15, { emissive: 0xeab308 }); eyeL.position.set(-0.56, 0.32, 0.45); headGrp.add(eyeL);
+    const eyeR = makeBox(0.12, 0.22, 0.22, 0xfacc15, { emissive: 0xeab308 }); eyeR.position.set(0.56, 0.32, 0.45); headGrp.add(eyeR);
+    // Teeth!
+    for (let tz = 0.2; tz <= 0.85; tz += 0.25) {
+      const tL = makeBox(0.1, 0.16, 0.1, 0xffffff); tL.position.set(-0.42, -0.1, tz); headGrp.add(tL);
+      const tR = makeBox(0.1, 0.16, 0.1, 0xffffff); tR.position.set(0.42, -0.1, tz); headGrp.add(tR);
+    }
+
+    // Hilarious tiny T-Rex arms
+    const armL = makeBox(0.22, 0.42, 0.22, dark); armL.position.set(-0.75, 1.55, 0.85); armL.rotation.x = -0.7; root.add(armL);
+    const armR = makeBox(0.22, 0.42, 0.22, dark); armR.position.set(0.75, 1.55, 0.85); armR.rotation.x = -0.7; root.add(armR);
+
+    // Heavy stomping legs
+    const legL = makeBox(0.48, 1.25, 0.55, dark); legL.position.set(-0.55, 0.62, -0.1); root.add(legL);
+    const legR = makeBox(0.48, 1.25, 0.55, dark); legR.position.set(0.55, 0.62, -0.1); root.add(legR);
+
+    // Swaying segmented tail
+    const tail = new THREE.Group(); tail.position.set(0, 1.4, -0.95); root.add(tail);
+    const t1 = makeBox(0.85, 0.72, 1.3, col, { tex: 'leaves' }); t1.position.set(0, -0.05, -0.6); tail.add(t1);
+    const t2 = makeBox(0.52, 0.48, 1.2, dark); t2.position.set(0, -0.1, -1.6); tail.add(t2);
+
+    return { id: spec.id, spec, root, isDino: true, isDog: false, legL, legR, armL, armR, tail, headGrp, jaw, face, anim: 'idle', emotion: 'angry', targetPos: null, lookTarget: null, baseY: spec.floatY || 0 };
+  }
+
+  if (spec.isDog) {
+    const body = makeBox(0.65, 0.5, 1.15, spec.shirtColor || '#d99b38'); body.position.set(0, 0.65, 0); root.add(body);
+    const head = makeBox(0.55, 0.5, 0.55, spec.shirtColor || '#d99b38'); head.position.set(0, 1.02, 0.65); root.add(head);
+    const snout = makeBox(0.28, 0.22, 0.3, spec.hairColor || '#9c6318'); snout.position.set(0, 0.94, 0.98); root.add(snout);
+    const nose = makeBox(0.12, 0.1, 0.08, 0x111827); nose.position.set(0, 1.0, 1.14); root.add(nose);
+    const collar = makeBox(0.6, 0.14, 0.18, 0xdc2626); collar.position.set(0, 0.85, 0.45); root.add(collar);
+    const earL = makeBox(0.14, 0.3, 0.18, spec.hairColor || '#9c6318'); earL.position.set(-0.28, 1.05, 0.58); root.add(earL);
+    const earR = makeBox(0.14, 0.3, 0.18, spec.hairColor || '#9c6318'); earR.position.set(0.28, 1.05, 0.58); root.add(earR);
+    const tail = makeBox(0.14, 0.45, 0.14, spec.shirtColor || '#d99b38'); tail.position.set(0, 0.95, -0.65); tail.rotation.x = -0.5; root.add(tail);
+    const legs = [];
+    [[-0.22, 0.42], [0.22, 0.42], [-0.22, -0.42], [0.22, -0.42]].forEach(([lx, lz]) => {
+      const leg = makeBox(0.18, 0.46, 0.18, spec.pantsColor || '#b87d24');
+      leg.position.set(lx, 0.23, lz); root.add(leg); legs.push(leg);
+    });
+    return { id: spec.id, spec, root, isDog: true, legs, tail, head, face, anim: 'idle', emotion: 'happy', targetPos: null, lookTarget: null, baseY: spec.floatY || 0 };
+  }
+
+  const bodyGrp = new THREE.Group(); root.add(bodyGrp);
+  const legL = makeBox(0.32, 0.85, 0.32, spec.pantsColor || '#3b4252'); legL.position.set(-0.2, 0.425, 0); bodyGrp.add(legL);
+  const legR = makeBox(0.32, 0.85, 0.32, spec.pantsColor || '#3b4252'); legR.position.set(0.2, 0.425, 0); bodyGrp.add(legR);
+  const torso = makeBox(0.82, 0.95, 0.44, spec.shirtColor || '#2b59c3', spec.isKnight ? { tex: 'metal', metal: 0.55, rough: 0.35 } : {}); torso.position.set(0, 1.32, 0); bodyGrp.add(torso);
+  if (spec.isKnight) {
+    const crest = makeBox(0.32, 0.38, 0.08, 0xfacc15, { emissive: 0x854d0e }); crest.position.set(0, 1.38, 0.24); bodyGrp.add(crest);
+  }
+  if (spec.robe) {
+    // Flowing Xianxia / wizard robe skirt + gold waist sash
+    const skirt = makeBox(0.92, 0.78, 0.52, spec.shirtColor || '#0f766e'); skirt.position.set(0, 0.52, 0); bodyGrp.add(skirt);
+    const sash = makeBox(0.9, 0.18, 0.5, spec.headbandColor || '#f59e0b'); sash.position.set(0, 0.96, 0); bodyGrp.add(sash);
+  }
+  if (spec.hasCape) {
+    const cape = makeBox(0.86, 1.15, 0.08, spec.capeColor || '#dc2626');
+    cape.position.set(0, 1.15, -0.28); cape.rotation.x = 0.22; bodyGrp.add(cape);
+  }
+  if (spec.backpack) {
+    const pack = makeBox(0.62, 0.72, 0.32, '#475569', { tex: 'wood' }); pack.position.set(0, 1.36, -0.36); bodyGrp.add(pack);
+    const pock = makeBox(0.46, 0.3, 0.1, '#f59e0b'); pock.position.set(0, 1.18, -0.54); bodyGrp.add(pock);
+  }
+
+  const armL = new THREE.Group(); armL.position.set(-0.58, 1.72, 0);
+  const armLM = makeBox(0.28, 0.85, 0.28, spec.shirtColor || '#2b59c3'); armLM.position.set(0, -0.35, 0); armL.add(armLM);
+  const handL = makeBox(0.24, 0.22, 0.24, skin); handL.position.set(0, -0.82, 0); armL.add(handL);
+  if (spec.isKnight) {
+    const shield = makeBox(0.14, 0.78, 0.62, 0x1d4ed8, { tex: 'metal', metal: 0.4 });
+    shield.position.set(-0.22, -0.58, 0.12); armL.add(shield);
+    const shieldTrim = makeBox(0.16, 0.28, 0.28, 0xfacc15, { emissive: 0x854d0e });
+    shieldTrim.position.set(-0.23, -0.58, 0.12); armL.add(shieldTrim);
+  }
+  bodyGrp.add(armL);
+
+  const armR = new THREE.Group(); armR.position.set(0.58, 1.72, 0);
+  const armRM = makeBox(0.28, 0.85, 0.28, spec.shirtColor || '#2b59c3'); armRM.position.set(0, -0.35, 0); armR.add(armRM);
+  const handR = makeBox(0.24, 0.22, 0.24, skin); handR.position.set(0, -0.82, 0); armR.add(handR);
+  bodyGrp.add(armR);
+
+  if (spec.prop === 'glowing_sword') {
+    const hilt = makeBox(0.12, 0.35, 0.12, 0x94a3b8); hilt.position.set(0, -0.85, 0.3); hilt.rotation.x = 1.4; armR.add(hilt);
+    const blade = makeBox(0.1, 1.55, 0.16, 0x7dd3fc, { emissive: 0x38bdf8, rough: 0.2 }); blade.position.set(0, -0.85, 1.15); blade.rotation.x = 1.4; armR.add(blade);
+  } else if (spec.prop === 'broom') {
+    const stick = makeBox(0.08, 2.0, 0.08, 0x92400e, { tex: 'wood' }); stick.position.set(0, -0.6, 0.35); stick.rotation.x = 0.4; armR.add(stick);
+    const headB = makeBox(0.55, 0.35, 0.18, 0xd97706); headB.position.set(0, -1.5, 0.72); armR.add(headB);
+  } else if (spec.prop === 'coffee' || spec.prop === 'mug') {
+    const cup = makeBox(0.22, 0.3, 0.22, spec.prop === 'mug' ? 0xb45309 : 0xf8fafc); cup.position.set(0, -0.85, 0.22); armR.add(cup);
+    if (spec.prop === 'coffee') {
+      const sleeve = makeBox(0.24, 0.12, 0.24, 0x15803d); sleeve.position.set(0, -0.85, 0.22); armR.add(sleeve);
+    }
+  } else if (spec.prop === 'staff') {
+    const pole = makeBox(0.1, 2.4, 0.1, 0x78350f, { tex: 'wood' }); pole.position.set(0, -0.5, 0.35); pole.rotation.x = 0.25; armR.add(pole);
+    const orb = new THREE.Mesh(new THREE.SphereGeometry(0.18, 10, 10), new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x0284c7 }));
+    orb.position.set(0, 0.65, 0.65); armR.add(orb);
+  } else if (spec.prop === 'phone') {
+    const ph = makeBox(0.16, 0.28, 0.04, 0x0f172a); ph.position.set(0, -0.82, 0.28); ph.rotation.x = -0.5; armR.add(ph);
+    const scr = makeBox(0.13, 0.22, 0.05, 0x38bdf8, { emissive: 0x0284c7 }); scr.position.set(0, -0.82, 0.28); scr.rotation.x = -0.5; armR.add(scr);
+  } else if (spec.prop === 'blaster') {
+    const grip = makeBox(0.12, 0.26, 0.14, 0x334155, { tex: 'metal' }); grip.position.set(0, -0.88, 0.24); armR.add(grip);
+    const bar = makeBox(0.14, 0.16, 0.62, 0x64748b, { tex: 'metal', metal: 0.7 }); bar.position.set(0, -0.78, 0.48); armR.add(bar);
+    const tip = makeBox(0.12, 0.12, 0.12, 0xef4444, { emissive: 0xdc2626 }); tip.position.set(0, -0.78, 0.8); armR.add(tip);
+  } else if (spec.prop === 'scroll') {
+    const scrl = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 0.52, 8), new THREE.MeshStandardMaterial({ color: 0xfef3c7, roughness: 0.8 }));
+    scrl.position.set(0, -0.84, 0.28); scrl.rotation.z = Math.PI / 2; armR.add(scrl);
+  }
+
+  const headGrp = new THREE.Group(); headGrp.position.set(0, 2.18, 0); bodyGrp.add(headGrp);
+  const sideMat = new THREE.MeshStandardMaterial({ color: skin, roughness: 0.7 });
+  const faceMat = new THREE.MeshStandardMaterial({ map: face.tex, roughness: 0.65 });
+  const head = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.68, 0.68), [sideMat, sideMat, sideMat, sideMat, faceMat, sideMat]);
+  head.castShadow = true; headGrp.add(head);
+  if (spec.isKnight) {
+    // Shiny silver knight helmet (open front so face & mouth stay expressive!) + red plume on top
+    const helmTop = makeBox(0.76, 0.24, 0.76, 0xcbd5e1, { tex: 'metal', metal: 0.6, rough: 0.3 }); helmTop.position.set(0, 0.35, 0); headGrp.add(helmTop);
+    const helmBack = makeBox(0.76, 0.56, 0.16, 0x94a3b8, { tex: 'metal', metal: 0.6, rough: 0.3 }); helmBack.position.set(0, 0.05, -0.34); headGrp.add(helmBack);
+    const helmL = makeBox(0.12, 0.52, 0.58, 0x94a3b8, { tex: 'metal', metal: 0.6, rough: 0.3 }); helmL.position.set(-0.36, 0.04, -0.04); headGrp.add(helmL);
+    const helmR = makeBox(0.12, 0.52, 0.58, 0x94a3b8, { tex: 'metal', metal: 0.6, rough: 0.3 }); helmR.position.set(0.36, 0.04, -0.04); headGrp.add(helmR);
+    const plume = makeBox(0.16, 0.34, 0.56, 0xdc2626); plume.position.set(0, 0.6, -0.05); headGrp.add(plume);
+  } else {
+    const hair = makeBox(0.72, 0.22, 0.72, spec.hairColor || '#3b2314'); hair.position.set(0, 0.34, -0.02); headGrp.add(hair);
+  }
+  if (spec.headbandColor) {
+    const band = makeBox(0.74, 0.12, 0.74, spec.headbandColor); band.position.set(0, 0.2, 0); headGrp.add(band);
+  }
+  if (spec.glasses) {
+    const gL = makeBox(0.22, 0.18, 0.06, 0x111827); gL.position.set(-0.16, 0.04, 0.35); headGrp.add(gL);
+    const gR = makeBox(0.22, 0.18, 0.06, 0x111827); gR.position.set(0.16, 0.04, 0.35); headGrp.add(gR);
+    const gB = makeBox(0.12, 0.05, 0.06, 0x111827); gB.position.set(0, 0.06, 0.35); headGrp.add(gB);
+  }
+  if (spec.beard === 'short' || spec.beard === 'long') {
+    const bh = spec.beard === 'long' ? 0.72 : 0.24;
+    const bd = makeBox(0.46, bh, 0.16, spec.hairColor || '#e2e8f0');
+    bd.position.set(0, -0.26 - bh * 0.35, 0.31); headGrp.add(bd);
+  }
+  if (spec.hat === 'cap') {
+    const capT = makeBox(0.74, 0.2, 0.74, spec.headbandColor || '#dc2626'); capT.position.set(0, 0.42, 0); headGrp.add(capT);
+    const brim = makeBox(0.7, 0.07, 0.36, spec.headbandColor || '#dc2626'); brim.position.set(0, 0.33, 0.44); headGrp.add(brim);
+  } else if (spec.hat === 'tophat') {
+    const brim = makeBox(0.95, 0.08, 0.95, 0x111827); brim.position.set(0, 0.38, 0); headGrp.add(brim);
+    const cyl = makeBox(0.62, 0.58, 0.62, 0x111827); cyl.position.set(0, 0.7, 0); headGrp.add(cyl);
+  } else if (spec.hat === 'wizard') {
+    const brim = new THREE.Mesh(new THREE.CylinderGeometry(0.62, 0.62, 0.07, 12), new THREE.MeshStandardMaterial({ color: 0x4c1d95 }));
+    brim.position.set(0, 0.38, 0); headGrp.add(brim);
+    const cone = new THREE.Mesh(new THREE.ConeGeometry(0.4, 0.95, 10), new THREE.MeshStandardMaterial({ color: 0x5b21b6 }));
+    cone.position.set(0, 0.85, 0); headGrp.add(cone);
+  } else if (spec.hat === 'straw') {
+    const cone = new THREE.Mesh(new THREE.ConeGeometry(0.85, 0.42, 12), new THREE.MeshStandardMaterial({ color: 0xd97706, roughness: 0.9 }));
+    cone.position.set(0, 0.54, 0); headGrp.add(cone);
+  }
+
+  return { id: spec.id, spec, root, bodyGrp, isDog: false, legL, legR, armL, armR, handL, headGrp, face, anim: 'idle', emotion: 'neutral', targetPos: null, lookTarget: null, baseY: spec.floatY || 0 };
+}
+
+// ---- Dynamic Leash Updater ----
+let leashLines = [];
+function rebuildLeashes() {
+  while (leashGroup.children.length) leashGroup.remove(leashGroup.children[0]);
+  leashLines = [];
+  for (const a of Object.values(actors)) {
+    if (a.spec.leashTo && actors[a.spec.leashTo]) {
+      const geo = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()]);
+      const mat = new THREE.LineBasicMaterial({ color: 0xef4444, linewidth: 2 });
+      const line = new THREE.Line(geo, mat);
+      leashGroup.add(line);
+      leashLines.push({ line, from: a, to: actors[a.spec.leashTo] });
+    }
+  }
+}
+
+// ---- Multi-Scene Episode Playback + Auto-Ducked Music ----
+let currentEpisode = null;
+let currentSceneIdx = 0;
+let currentBeatIdx = -1;
+let actors = {};
+let isPlaying = false;
+let transitioning = false;
+let playToken = 0;
+let beatElapsed = 0, beatDuration = 3.0;
+let activeLighting = 'normal';
+let alertLight = new THREE.PointLight(0xef4444, 0, 28);
+alertLight.position.set(0, 4.5, 0);
+scene.add(alertLight);
+let activeCam = { mode: 'follow', target: null, offset: [0, 3.2, 7.5], lookOffset: [0, 1.3, 0] };
+let camPos = new THREE.Vector3(0, 4, 10), camLook = new THREE.Vector3(0, 1.5, 0);
+
+let freeCam = false, drag = false, dragX = 0, dragY = 0, orbitYaw = 0.2, orbitPitch = 0.3, orbitDist = 11;
+canvas.addEventListener('mousedown', e => { if (!freeCam) return; drag = true; dragX = e.clientX; dragY = e.clientY; });
+window.addEventListener('mouseup', () => { drag = false; });
+window.addEventListener('mousemove', e => {
+  if (!drag || !freeCam) return;
+  orbitYaw -= (e.clientX - dragX) * 0.008;
+  orbitPitch = Math.max(0.08, Math.min(1.2, orbitPitch + (e.clientY - dragY) * 0.008));
+  dragX = e.clientX; dragY = e.clientY;
+});
+canvas.addEventListener('wheel', e => {
+  if (!freeCam) return;
+  e.preventDefault();
+  const step = Math.max(0.4, orbitDist * 0.08);
+  orbitDist = Math.max(2.5, Math.min(50, orbitDist + (e.deltaY > 0 ? step : -step)));
+}, { passive: false });
+
+let audioCtx = null, mediaDest = null, analyser = null, freqData = null;
+let musicGain = null, musicSrc = null, sfxGain = null, ambGain = null, ambNodes = [];
+let activeSpeakerId = null, currentAudioNode = null, lastStepSfxT = 0;
+
+function ensureAudio() {
+  if (audioCtx) return;
+  audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  mediaDest = audioCtx.createMediaStreamDestination();
+  analyser = audioCtx.createAnalyser();
+  analyser.fftSize = 256;
+  freqData = new Uint8Array(analyser.frequencyBinCount);
+  musicGain = audioCtx.createGain();
+  musicGain.gain.value = 0.24;
+  musicGain.connect(audioCtx.destination);
+  musicGain.connect(mediaDest);
+  sfxGain = audioCtx.createGain();
+  sfxGain.gain.value = 0.34;
+  sfxGain.connect(audioCtx.destination);
+  sfxGain.connect(mediaDest);
+  ambGain = audioCtx.createGain();
+  ambGain.gain.value = 0.06;
+  ambGain.connect(audioCtx.destination);
+  ambGain.connect(mediaDest);
+}
+
+function _noiseBuf(durSec = 0.5) {
+  const len = Math.max(1, Math.floor(audioCtx.sampleRate * durSec));
+  const buf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
+  const d = buf.getChannelData(0);
+  for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+  return buf;
+}
+
+function playSfx(kind) {
+  if (!kind || !audioCtx || audioCtx.state !== 'running') return;
+  const now = audioCtx.currentTime;
+  try {
+    if (kind === 'pop') {
+      const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+      o.type = 'sine'; o.frequency.setValueAtTime(340, now); o.frequency.exponentialRampToValueAtTime(860, now + 0.09);
+      g.gain.setValueAtTime(0.32, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
+      o.connect(g); g.connect(sfxGain); o.start(now); o.stop(now + 0.12);
+    } else if (kind === 'step') {
+      const src = audioCtx.createBufferSource(); src.buffer = _noiseBuf(0.06);
+      const flt = audioCtx.createBiquadFilter(); flt.type = 'lowpass'; flt.frequency.value = 260;
+      const g = audioCtx.createGain(); g.gain.setValueAtTime(0.18, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.055);
+      src.connect(flt); flt.connect(g); g.connect(sfxGain); src.start(now);
+    } else if (kind === 'whoosh') {
+      const src = audioCtx.createBufferSource(); src.buffer = _noiseBuf(0.32);
+      const flt = audioCtx.createBiquadFilter(); flt.type = 'bandpass';
+      flt.frequency.setValueAtTime(280, now); flt.frequency.exponentialRampToValueAtTime(1600, now + 0.14); flt.frequency.exponentialRampToValueAtTime(320, now + 0.3);
+      const g = audioCtx.createGain(); g.gain.setValueAtTime(0.02, now); g.gain.linearRampToValueAtTime(0.45, now + 0.1); g.gain.exponentialRampToValueAtTime(0.001, now + 0.31);
+      src.connect(flt); flt.connect(g); g.connect(sfxGain); src.start(now);
+    } else if (kind === 'zap') {
+      const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+      o.type = 'sawtooth'; o.frequency.setValueAtTime(980, now); o.frequency.exponentialRampToValueAtTime(110, now + 0.24);
+      g.gain.setValueAtTime(0.38, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.26);
+      o.connect(g); g.connect(sfxGain); o.start(now); o.stop(now + 0.27);
+    } else if (kind === 'boom') {
+      const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+      o.type = 'sine'; o.frequency.setValueAtTime(135, now); o.frequency.exponentialRampToValueAtTime(32, now + 0.55);
+      g.gain.setValueAtTime(0.7, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.6);
+      o.connect(g); g.connect(sfxGain); o.start(now); o.stop(now + 0.62);
+      const ns = audioCtx.createBufferSource(); ns.buffer = _noiseBuf(0.5);
+      const flt = audioCtx.createBiquadFilter(); flt.type = 'lowpass'; flt.frequency.value = 420;
+      const ng = audioCtx.createGain(); ng.gain.setValueAtTime(0.42, now); ng.gain.exponentialRampToValueAtTime(0.001, now + 0.48);
+      ns.connect(flt); flt.connect(ng); ng.connect(sfxGain); ns.start(now);
+    } else if (kind === 'qi' || kind === 'chime' || kind === 'bell') {
+      [523.25, 659.25, 1046.5].forEach((f, i) => {
+        const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+        o.type = 'sine'; o.frequency.setValueAtTime(f, now + i * 0.04);
+        g.gain.setValueAtTime(0.22, now + i * 0.04); g.gain.exponentialRampToValueAtTime(0.001, now + 0.55 + i * 0.05);
+        o.connect(g); g.connect(sfxGain); o.start(now + i * 0.04); o.stop(now + 0.62 + i * 0.05);
+      });
+    } else if (kind === 'spark') {
+      const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+      o.type = 'triangle'; o.frequency.setValueAtTime(1400, now); o.frequency.exponentialRampToValueAtTime(2400, now + 0.12);
+      g.gain.setValueAtTime(0.26, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+      o.connect(g); g.connect(sfxGain); o.start(now); o.stop(now + 0.17);
+    } else if (kind === 'bark') {
+      const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+      o.type = 'sawtooth'; o.frequency.setValueAtTime(260, now); o.frequency.exponentialRampToValueAtTime(130, now + 0.13);
+      const flt = audioCtx.createBiquadFilter(); flt.type = 'bandpass'; flt.frequency.value = 520;
+      g.gain.setValueAtTime(0.32, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+      o.connect(flt); flt.connect(g); g.connect(sfxGain); o.start(now); o.stop(now + 0.15);
+    }
+  } catch (e) {}
+}
+
+function stopAmbience() {
+  for (const n of ambNodes) { try { n.stop(); } catch (e) {} try { n.disconnect(); } catch (e) {} }
+  ambNodes = [];
+}
+
+function startAmbience(worldName) {
+  stopAmbience();
+  if (!audioCtx || audioCtx.state !== 'running') return;
+  try {
+    if (worldName === 'deep_space' || worldName === 'cockpit') {
+      [58, 87].forEach(freq => {
+        const o = audioCtx.createOscillator(); o.type = 'sine'; o.frequency.value = freq;
+        const g = audioCtx.createGain(); g.gain.value = 0.28;
+        o.connect(g); g.connect(ambGain); o.start(); ambNodes.push(o, g);
+      });
+    } else {
+      const ns = audioCtx.createBufferSource(); ns.buffer = _noiseBuf(2.0); ns.loop = true;
+      const flt = audioCtx.createBiquadFilter();
+      if (worldName === 'cafe_interior' || worldName === 'tavern') { flt.type = 'bandpass'; flt.frequency.value = 340; flt.Q.value = 0.9; }
+      else if (worldName === 'voxel_city') { flt.type = 'lowpass'; flt.frequency.value = 220; }
+      else { flt.type = 'bandpass'; flt.frequency.value = 620; flt.Q.value = 1.4; }
+      ns.connect(flt); flt.connect(ambGain); ns.start(); ambNodes.push(ns, flt);
+    }
+  } catch (e) {}
+}
+
+async function startMusicBed(trackId) {
+  stopMusicBed();
+  if (!trackId || trackId === 'none') return;
+  ensureAudio();
+  if (audioCtx.state === 'suspended') await audioCtx.resume();
+  try {
+    const r = await fetch('/music/' + trackId + (trackId.includes('.') ? '' : '.wav'));
+    if (!r.ok) return;
+    const buf = await audioCtx.decodeAudioData(await r.arrayBuffer());
+    musicSrc = audioCtx.createBufferSource();
+    musicSrc.buffer = buf;
+    musicSrc.loop = true;
+    musicSrc.connect(musicGain);
+    musicGain.gain.setValueAtTime(0.24, audioCtx.currentTime);
+    musicSrc.start();
+  } catch (e) {}
+}
+
+function stopMusicBed() {
+  if (musicSrc) { try { musicSrc.stop(); } catch (e) {} musicSrc = null; }
+}
+
+function duckMusic(speaking) {
+  if (!musicGain || !audioCtx) return;
+  const target = speaking ? 0.08 : 0.24;
+  musicGain.gain.setTargetAtTime(target, audioCtx.currentTime, 0.12);
+  if (ambGain) ambGain.gain.setTargetAtTime(speaking ? 0.03 : 0.065, audioCtx.currentTime, 0.15);
+}
+
+function getMouthVolume() {
+  if (!analyser || !activeSpeakerId) return 0;
+  analyser.getByteTimeDomainData(freqData);
+  let sum = 0;
+  for (let i = 0; i < freqData.length; i++) { const v = (freqData[i] - 128) / 128; sum += v * v; }
+  return Math.min(1.0, Math.sqrt(sum / freqData.length) * 4.5);
+}
+
+async function playWavUrl(url, speakerId) {
+  const myToken = ++playToken;
+  ensureAudio();
+  if (audioCtx.state === 'suspended') await audioCtx.resume();
+  if (currentAudioNode) { try { currentAudioNode.stop(); } catch (e) {} currentAudioNode = null; }
+  const resp = await fetch(url);
+  if (myToken !== playToken || !isPlaying) return 0;
+  const buf = await audioCtx.decodeAudioData(await resp.arrayBuffer());
+  if (myToken !== playToken || !isPlaying) return 0;
+  if (currentAudioNode) { try { currentAudioNode.stop(); } catch (e) {} }
+  const src = audioCtx.createBufferSource();
+  src.buffer = buf;
+  src.connect(analyser);
+  src.connect(audioCtx.destination);
+  src.connect(mediaDest);
+  activeSpeakerId = speakerId;
+  currentAudioNode = src;
+  duckMusic(true);
+  src.onended = () => { if (currentAudioNode === src) { activeSpeakerId = null; duckMusic(false); } };
+  src.start();
+  return buf.duration;
+}
+
+function mountScene(scIdx) {
+  const sc = currentEpisode.scenes[scIdx];
+  currentSceneIdx = scIdx;
+  buildWorld(sc.world || 'maple_street', sc.props || []);
+  while (actorGroup.children.length) actorGroup.remove(actorGroup.children[0]);
+  actors = {};
+  for (const c of (sc.characters || [])) {
+    const a = buildActor(c);
+    actors[c.id] = a;
+    actorGroup.add(a.root);
+  }
+  for (const v of (sc.vehicles || [])) {
+    const root = buildKitObject(v, customObjectLibrary);
+    actors[v.id] = { id: v.id, spec: v, root, isVehicle: true, targetPos: null, targetBank: 0, baseY: v.y || 0 };
+    actorGroup.add(root);
+  }
+  rebuildLeashes();
+  if (isPlaying) startAmbience(sc.world || 'maple_street');
+}
+
+function loadEpisode(ep) {
+  currentEpisode = ep;
+  document.getElementById('sceneTitleHdr').textContent = ep.title || 'Episode Timeline';
+  if (ep.musicTrack) document.getElementById('musicSelect').value = ep.musicTrack;
+  mountScene(0);
+  renderBeatsUI();
+  document.getElementById('hudBadge').textContent = 'Ready · ' + (ep.title || '');
+}
+
+function renderBeatsUI() {
+  const list = document.getElementById('beatList');
+  list.innerHTML = '';
+  (currentEpisode?.scenes || []).forEach((sc, sIdx) => {
+    const hdr = document.createElement('div');
+    hdr.className = 'scene-hdr';
+    hdr.textContent = `Scene ${sIdx + 1}: ${sc.title || sc.world} (${sc.world})`;
+    list.appendChild(hdr);
+    (sc.beats || []).forEach((b, bIdx) => {
+      const div = document.createElement('div');
+      div.className = 'beat-item' + (sIdx === currentSceneIdx && bIdx === currentBeatIdx ? ' active' : '');
+      const spk = b.speaker || 'Visual';
+      const vtag = b.vfx ? ` · ✨${b.vfx}` : '';
+      div.innerHTML = `<div class="btop"><span>Beat ${bIdx + 1} · ${b.camera?.mode || 'follow'}${vtag}</span><span>${(b.durationSec || 3).toFixed(1)}s</span></div>` +
+        `<div><b>${spk}:</b> ${b.dialogue || '<i>(action)</i>'}</div>`;
+      list.appendChild(div);
+    });
+  });
+}
+
+async function prepareAllVoices(ep) {
+  document.getElementById('hudBadge').textContent = 'Generating Kokoro voices...';
+  for (const sc of (ep.scenes || [])) {
+    const charMap = Object.fromEntries((sc.characters || []).map(c => [c.id, c]));
+    for (const b of (sc.beats || [])) {
+      if (b.dialogue && b.dialogue.trim() && !b._wavUrl) {
+        const spkLower = (b.speaker || '').trim().toLowerCase();
+        const voice = (spkLower === 'narrator') ? 'bm_george' : ((b.speaker && charMap[b.speaker]?.voice) || 'am_adam');
+        try {
+          const r = await fetch('/api/tts', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ text: b.dialogue, voice })
+          });
+          const d = await r.json();
+          if (d.wavUrl) {
+            b._wavUrl = d.wavUrl;
+            b.durationSec = Math.max(b.durationSec || 2.0, (d.durationSec || 2.0) + 0.35);
+          }
+        } catch (e) {}
+      }
+    }
+  }
+  renderBeatsUI();
+}
+
+function startBeat(sIdx, bIdx) {
+  const scenes = currentEpisode?.scenes || [];
+  if (sIdx >= scenes.length) { stopPlayback(true); return; }
+  const sc = scenes[sIdx];
+  if (bIdx >= (sc.beats || []).length) {
+    // Transition smoothly to next scene (guarded so animate() never double-triggers!)
+    if (transitioning) return;
+    if (sIdx + 1 < scenes.length) {
+      transitioning = true;
+      const veil = document.getElementById('fadeVeil');
+      veil.style.opacity = '1';
+      setTimeout(() => {
+        transitioning = false;
+        if (!isPlaying) return;
+        mountScene(sIdx + 1);
+        startBeat(sIdx + 1, 0);
+        veil.style.opacity = '0';
+      }, 360);
+    } else {
+      stopPlayback(true);
+    }
+    return;
+  }
+
+  currentSceneIdx = sIdx;
+  currentBeatIdx = bIdx;
+  beatElapsed = 0;
+  const b = sc.beats[bIdx];
+  beatDuration = b.durationSec || 3.0;
+  activeLighting = b.lighting || 'normal';
+  activeCam = b.camera || { mode: 'follow', target: Object.keys(actors)[0], offset: [0, 3, 7], lookOffset: [0, 1.3, 0] };
+
+  for (const act of (b.actions || [])) {
+    const a = actors[act.char];
+    if (!a) continue;
+    a.anim = act.anim || 'idle';
+    a.emotion = act.emotion || 'neutral';
+    if (act.moveTo) {
+      if (act.moveTo.length === 3) a.targetPos = new THREE.Vector3(act.moveTo[0], act.moveTo[1], act.moveTo[2]);
+      else a.targetPos = new THREE.Vector3(act.moveTo[0], a.baseY, act.moveTo[1]);
+    } else {
+      a.targetPos = null;
+    }
+    if (act.bank != null) a.targetBank = act.bank;
+    a.lookTarget = act.lookAt || null;
+  }
+
+  if (b.vfx) {
+    const vt = actors[b.vfxTarget] || actors[b.speaker] || Object.values(actors)[0];
+    if (vt) spawnVfx(b.vfx, vt.root.position);
+    const vfxSfx = { electricity: 'zap', explosion: 'boom', qi_burst: 'qi', sparks: 'spark', dust: 'whoosh' };
+    if (vfxSfx[b.vfx]) playSfx(vfxSfx[b.vfx]);
+  }
+  if (b.popup) {
+    const pt = actors[b.popupTarget] || actors[b.speaker] || Object.values(actors)[0];
+    if (pt) spawnPopup(b.popup, pt);
+    playSfx('pop');
+  }
+  if (b.sfx) {
+    playSfx(b.sfx);
+  } else {
+    for (const act of (b.actions || [])) {
+      if (act.anim === 'sword_swing' || act.anim === 'kick') { playSfx('whoosh'); break; }
+      if (act.anim === 'bark') { playSfx('bark'); break; }
+    }
+  }
+
+  const sub = document.getElementById('subtitleBar');
+  sub.classList.remove('narrator', 'thought');
+  if (b.dialogue && b.dialogue.trim()) {
+    const spkLower = (b.speaker || '').trim().toLowerCase();
+    const isNarr = spkLower === 'narrator';
+    const isThought = !!b.isThought && !isNarr;
+    const spkName = isNarr ? '' : (b.speaker && actors[b.speaker] ? actors[b.speaker].spec.name : (b.speaker || ''));
+    if (isNarr) {
+      sub.classList.add('narrator');
+      sub.textContent = b.dialogue;
+    } else if (isThought) {
+      sub.classList.add('thought');
+      sub.textContent = spkName ? `${spkName} (thinking): ${b.dialogue}` : b.dialogue;
+    } else {
+      sub.textContent = spkName ? `${spkName}: ${b.dialogue}` : b.dialogue;
+    }
+    sub.style.display = 'block';
+    const mouthActorId = (isNarr || isThought) ? null : b.speaker;
+    if (b._wavUrl) playWavUrl(b._wavUrl, mouthActorId);
+  } else {
+    sub.style.display = 'none';
+  }
+  document.getElementById('hudBadge').textContent = `Sc ${sIdx + 1}/${scenes.length} · Beat ${bIdx + 1}/${sc.beats.length} · ${activeCam.mode}`;
+  renderBeatsUI();
+}
+
+// ---- MP4 Recording ----
+let recorder = null, recChunks = [], isRecording = false;
+
+async function startPlayback(recordMp4 = false) {
+  if (!currentEpisode) return;
+  stopPlayback(false);
+  mountScene(0);
+  await prepareAllVoices(currentEpisode);
+  ensureAudio();
+  const track = document.getElementById('musicSelect').value;
+  await startMusicBed(track);
+
+  if (recordMp4) {
+    const stream = new MediaStream([
+      ...canvas.captureStream(30).getVideoTracks(),
+      ...mediaDest.stream.getAudioTracks(),
+    ]);
+    recChunks = [];
+    const mime = MediaRecorder.isTypeSupported('video/webm;codecs=vp9,opus') ? 'video/webm;codecs=vp9,opus' : 'video/webm';
+    recorder = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 5000000 });
+    recorder.ondataavailable = e => { if (e.data.size > 0) recChunks.push(e.data); };
+    recorder.onstop = async () => {
+      document.getElementById('recDot').style.display = 'none';
+      document.getElementById('hudBadge').textContent = 'Transcoding H.264 MP4 via FFmpeg...';
+      const blob = new Blob(recChunks, { type: 'video/webm' });
+      const title = encodeURIComponent(currentEpisode.title || 'voxel_movie');
+      try {
+        const r = await fetch(`/api/export/mp4?title=${title}`, { method: 'POST', body: blob });
+        const d = await r.json();
+        if (d.mp4Url) {
+          document.getElementById('dlLink').href = d.mp4Url;
+          document.getElementById('dlLink').textContent = 'Download ' + d.mp4Url.split('/').pop();
+          document.getElementById('dlBox').style.display = 'block';
+          document.getElementById('hudBadge').textContent = 'MP4 Exported!';
+        }
+      } catch (e) { document.getElementById('hudBadge').textContent = 'Export error: ' + e.message; }
+    };
+    recorder.start();
+    isRecording = true;
+    document.getElementById('recDot').style.display = 'block';
+    document.getElementById('dlBox').style.display = 'none';
+  }
+
+  isPlaying = true;
+  startAmbience(currentEpisode.scenes[0]?.world || 'maple_street');
+  startBeat(0, 0);
+}
+
+function stopPlayback(finished = false) {
+  isPlaying = false;
+  transitioning = false;
+  playToken++;
+  currentBeatIdx = -1;
+  activeSpeakerId = null;
+  stopMusicBed();
+  stopAmbience();
+  if (currentAudioNode) { try { currentAudioNode.stop(); } catch (e) {} currentAudioNode = null; }
+  if (storyNarrAudio) { try { storyNarrAudio.pause(); } catch (e) {} storyNarrAudio = null; }
+  storyNarrPending = false;
+  storyNarrDone = false;
+  storyTransitioning = false; // cancel any in-flight scene-change fade callback
+  storySceneToken++;          // invalidate the pending fade's setTimeout
+  worldAsmQueue = [];         // cancel any in-flight world assembly
+  worldAsmAnims = [];
+  worldAsmCallback = null;
+  if (isRecording && recorder && recorder.state !== 'inactive') { isRecording = false; recorder.stop(); }
+  if (!finished) document.getElementById('subtitleBar').style.display = 'none';
+  document.getElementById('fadeVeil').style.opacity = '0';
+  renderBeatsUI();
+}
+
+// ---- 60fps Loop ----
+let lastT = performance.now();
+function animate(now) {
+  requestAnimationFrame(animate);
+  const dt = Math.min(0.05, (now - lastT) / 1000);
+  lastT = now;
+  const t = now * 0.001;
+
+  for (const p of ambientParticles) {
+    p.position.y += p.userData.vy * dt;
+    p.position.x += (p.userData.vx + Math.sin(t * 2 + p.userData.phase) * 0.25) * dt;
+    if (p.position.y < 0.1) p.position.y = 7.5;
+    if (p.position.y > 7.5) p.position.y = 0.2;
+    if (p.position.x > 14) p.position.x = -14;
+  }
+
+  stepBuild(dt);
+  stepWorldAssemble(dt);
+
+  // Update Action VFX
+  for (let i = activeVfx.length - 1; i >= 0; i--) {
+    const v = activeVfx[i];
+    v.age += dt;
+    const u = v.age / v.maxAge;
+    if (u >= 1) { vfxGroup.remove(v.mesh); activeVfx.splice(i, 1); continue; }
+    if (v.kind === 'ring') {
+      const s = 1 + u * v.speed;
+      v.mesh.scale.set(s, s, s);
+      v.mesh.material.opacity = 1 - u;
+    } else if (v.kind === 'popup') {
+      v.mesh.position.y += v.vy * dt;
+      v.mesh.material.opacity = u < 0.7 ? 1 : (1 - (u - 0.7) / 0.3);
+    } else {
+      v.mesh.position.x += v.vx * dt;
+      v.mesh.position.y += v.vy * dt;
+      v.mesh.position.z += v.vz * dt;
+      v.vy -= 9.5 * dt;
+      v.mesh.material.opacity = 1 - u;
+    }
+  }
+
+  if (isPlaying && !transitioning) {
+    beatElapsed += dt;
+    if (beatElapsed >= beatDuration) startBeat(currentSceneIdx, currentBeatIdx + 1);
+  }
+
+  const mouthVol = getMouthVolume();
+  const blink = (Math.sin(t * 1.4) > 0.985);
+  const spkActor = activeSpeakerId && actors[activeSpeakerId] ? actors[activeSpeakerId] : null;
+
+  // Dynamic Lighting Moods (Red Alert pulsing / Storm lightning)
+  if (activeLighting === 'red_alert') {
+    alertLight.color.setHex(0xef4444);
+    alertLight.intensity = 1.5 + Math.sin(t * 9) * 1.5;
+  } else if (activeLighting === 'storm') {
+    alertLight.color.setHex(0xe0f2fe);
+    alertLight.intensity = (Math.sin(t * 17) > 0.96) ? 5.0 : 0;
+  } else {
+    alertLight.intensity *= 0.85;
+  }
+
+  for (const a of Object.values(actors)) {
+    if (a.isVehicle) {
+      if (a.targetPos) {
+        const diff = a.targetPos.clone().sub(a.root.position);
+        const dist = diff.length();
+        if (dist > 0.05) a.root.position.addScaledVector(diff.normalize(), Math.min(dist, 4.8 * dt));
+      }
+      if (a.targetBank != null) a.root.rotation.z += (a.targetBank - a.root.rotation.z) * Math.min(1, dt * 3.5);
+      if (a.root.userData.spinGroup) a.root.userData.spinGroup.rotation.z += dt * 0.22;
+      if (a.root.userData.plumes) {
+        for (const pl of a.root.userData.plumes) pl.scale.y = 0.8 + Math.sin(t * 28) * 0.28;
+      }
+      continue;
+    }
+
+    let moving = false;
+    if (a.targetPos) {
+      const diff = a.targetPos.clone().sub(a.root.position); diff.y = 0;
+      const dist = diff.length();
+      if (dist > 0.06) {
+        const spd = a.anim === 'run' ? 5.2 : 2.3;
+        a.root.position.addScaledVector(diff.normalize(), Math.min(dist, spd * dt));
+        const desiredRot = Math.atan2(diff.x, diff.z);
+        a.root.rotation.y += (desiredRot - a.root.rotation.y) * Math.min(1, dt * 8);
+        moving = true;
+        const stepInterval = a.anim === 'run' ? 0.24 : 0.42;
+        if (isPlaying && t - lastStepSfxT > stepInterval) { lastStepSfxT = t; playSfx('step'); }
+      }
+    }
+    if (!moving && a.lookTarget) {
+      let tx = 0, tz = 0;
+      if (typeof a.lookTarget === 'string' && actors[a.lookTarget]) { tx = actors[a.lookTarget].root.position.x; tz = actors[a.lookTarget].root.position.z; }
+      else if (Array.isArray(a.lookTarget)) { tx = a.lookTarget[0]; tz = a.lookTarget[1]; }
+      let dRot = Math.atan2(tx - a.root.position.x, tz - a.root.position.z) - a.root.rotation.y;
+      while (dRot > Math.PI) dRot -= Math.PI * 2; while (dRot < -Math.PI) dRot += Math.PI * 2;
+      a.root.rotation.y += dRot * Math.min(1, dt * 7);
+    }
+
+    // Jump / Float Y offset
+    let yOff = a.baseY;
+    if (a.baseY > 0) yOff += Math.sin(t * 2.5) * 0.14;
+    if (a.anim === 'jump') yOff += Math.abs(Math.sin(t * 7)) * 0.95;
+    a.root.position.y = yOff;
+
+    const sw = (moving || a.anim === 'walk' || a.anim === 'run') ? Math.sin(t * (a.anim === 'run' ? 14 : 8)) * (a.anim === 'run' ? 0.85 : 0.5) : 0;
+
+    if (a.isDino) {
+      a.legL.rotation.x = sw * 0.7; a.legR.rotation.x = -sw * 0.7;
+      a.tail.rotation.y = Math.sin(t * 4.5) * 0.35;
+      const talkJaw = (a.id === activeSpeakerId) ? mouthVol * 0.45 : 0;
+      const roarJaw = (a.anim === 'bark') ? (0.25 + Math.abs(Math.sin(t * 10)) * 0.3) : 0;
+      a.jaw.rotation.x = Math.max(talkJaw, roarJaw);
+      a.headGrp.rotation.x = (a.anim === 'shocked') ? -0.3 : 0;
+    } else if (a.isDog) {
+      a.legs[0].rotation.x = sw; a.legs[3].rotation.x = sw; a.legs[1].rotation.x = -sw; a.legs[2].rotation.x = -sw;
+      a.tail.rotation.z = Math.sin(t * 14) * 0.45;
+      a.head.rotation.x = a.anim === 'bark' ? (-0.2 + Math.abs(Math.sin(t * 16)) * 0.25) : 0;
+    } else {
+      a.bodyGrp.position.y = a.anim === 'sit' ? -0.35 : 0;
+      a.bodyGrp.rotation.x = a.anim === 'bow' ? 0.55 : 0;
+      a.legL.rotation.x = a.anim === 'sit' ? -1.1 : sw;
+      a.legR.rotation.x = a.anim === 'sit' ? -1.1 : -sw;
+
+      if (a.anim === 'sword_swing') { a.armR.rotation.x = -1.2 + Math.sin(t * 10) * 1.1; a.armL.rotation.x = -0.3; a.armR.rotation.z = 0; }
+      else if (a.anim === 'kick') { a.legR.rotation.x = -1.1 * Math.abs(Math.sin(t * 8)); a.armL.rotation.x = -0.9; a.armR.rotation.x = -0.9; }
+      else if (a.anim === 'wave') { a.armR.rotation.z = 2.6 + Math.sin(t * 12) * 0.35; a.armR.rotation.x = 0; }
+      else if (a.anim === 'point') { a.armR.rotation.x = -1.45; a.armR.rotation.z = 0; a.armL.rotation.x = 0; }
+      else if (a.anim === 'sweep') { a.armR.rotation.x = -0.7; a.armR.rotation.z = Math.sin(t * 7) * 0.55; a.armL.rotation.x = -0.5; }
+      else if (a.anim === 'shocked') { a.armL.rotation.x = -2.2; a.armR.rotation.x = -2.2; }
+      else { a.armL.rotation.x = -sw * 0.8; a.armR.rotation.x = sw * 0.8; a.armR.rotation.z = 0; }
+
+      // Subtle Auto Head-Tracking toward active speaker!
+      if (spkActor && spkActor.id !== a.id && spkActor.spec.scale !== 0.01) {
+        let rel = Math.atan2(spkActor.root.position.x - a.root.position.x, spkActor.root.position.z - a.root.position.z) - a.root.rotation.y;
+        while (rel > Math.PI) rel -= Math.PI * 2; while (rel < -Math.PI) rel += Math.PI * 2;
+        const clamped = Math.max(-0.65, Math.min(0.65, rel));
+        a.headGrp.rotation.y += (clamped - a.headGrp.rotation.y) * Math.min(1, dt * 6);
+      } else {
+        a.headGrp.rotation.y *= 0.9;
+      }
+      a.face.draw(a.emotion, a.id === activeSpeakerId ? mouthVol : 0, blink);
+    }
+  }
+
+  // Update dynamic 3D dog leashes
+  for (const l of leashLines) {
+    const p1 = new THREE.Vector3();
+    if (l.from.handL) l.from.handL.getWorldPosition(p1); else p1.copy(l.from.root.position).add(new THREE.Vector3(0, 1.0, 0));
+    const p2 = l.to.root.position.clone().add(new THREE.Vector3(0, 0.85, 0.3));
+    const mid = p1.clone().lerp(p2, 0.5); mid.y -= 0.25;
+    l.line.geometry.setFromPoints([p1, mid, p2]);
+  }
+
+  // Collision-safe gentle actor spacing so characters never overlap inside each other
+  const actorArr = Object.values(actors).filter(a => !a.isVehicle && (a.spec.scale || 1) > 0.1);
+  for (let i = 0; i < actorArr.length; i++) {
+    for (let j = i + 1; j < actorArr.length; j++) {
+      const a = actorArr[i], b = actorArr[j];
+      const minD = (a.isDino || b.isDino) ? 2.4 : 1.15;
+      const dx = b.root.position.x - a.root.position.x;
+      const dz = b.root.position.z - a.root.position.z;
+      const d = Math.hypot(dx, dz);
+      if (d > 0.001 && d < minD) {
+        const push = (minD - d) * 0.08;
+        const nx = dx / d, nz = dz / d;
+        a.root.position.x -= nx * push; a.root.position.z -= nz * push;
+        b.root.position.x += nx * push; b.root.position.z += nz * push;
+      }
+    }
+  }
+
+  // Camera (with character-relative front-facing closeup framing!)
+  if (freeCam) {
+    camera.position.lerp(new THREE.Vector3(Math.sin(orbitYaw) * Math.cos(orbitPitch) * orbitDist, Math.max(1.0, Math.sin(orbitPitch) * orbitDist + 1.5), Math.cos(orbitYaw) * Math.cos(orbitPitch) * orbitDist), 0.15);
+    camera.lookAt(0, 1.4, 0);
+  } else {
+    const tgt = actors[activeCam.target] || Object.values(actors)[0];
+    if (tgt) {
+      const tp = tgt.root.position;
+      const sc = tgt.spec.scale || 1.0;
+      const off = activeCam.offset || [0, 3.2, 7.5];
+      const lo = activeCam.lookOffset || [0, 1.3 * sc, 0];
+      let desiredPos, desiredLook;
+
+      if (activeCam.mode === 'closeup') {
+        // Always frame cleanly IN FRONT of the character's face based on their rotY!
+        const ry = tgt.root.rotation.y;
+        const fx = Math.sin(ry), fz = Math.cos(ry);
+        const rx = Math.cos(ry), rz = -Math.sin(ry);
+        const dist = tgt.isDino ? 6.2 : 3.4 * Math.max(0.85, sc);
+        const side = tgt.isDino ? 1.4 : 0.75;
+        const eyeY = tgt.isDino ? 3.8 : (tgt.isDog ? 1.1 : 2.05 * sc);
+        desiredPos = new THREE.Vector3(tp.x + fx * dist + rx * side, tp.y + eyeY + 0.15, tp.z + fz * dist + rz * side);
+        desiredLook = new THREE.Vector3(tp.x + fx * 0.2, tp.y + eyeY - 0.1, tp.z + fz * 0.2);
+      } else if (activeCam.mode === 'ots' && activeCam.overTarget && actors[activeCam.overTarget]) {
+        const ot = actors[activeCam.overTarget].root.position;
+        const dir = tp.clone().sub(ot).normalize();
+        const right = new THREE.Vector3(-dir.z, 0, dir.x);
+        desiredPos = ot.clone().addScaledVector(dir, -2.0).addScaledVector(right, 0.9);
+        desiredPos.y = ot.y + 2.2;
+        desiredLook = new THREE.Vector3(tp.x, tp.y + 1.8 * sc, tp.z);
+      } else if (activeCam.mode === 'twoshot' && activeCam.target2 && actors[activeCam.target2]) {
+        const p2 = actors[activeCam.target2].root.position;
+        const mid = tp.clone().lerp(p2, 0.5);
+        desiredPos = new THREE.Vector3(mid.x, mid.y + 2.4, mid.z + 6.4);
+        desiredLook = new THREE.Vector3(mid.x, mid.y + 1.5, mid.z);
+      } else if (activeCam.mode === 'crane') {
+        desiredPos = new THREE.Vector3(tp.x + Math.sin(t * 0.25) * 10, tp.y + 7.5, tp.z + 11);
+        desiredLook = new THREE.Vector3(tp.x, tp.y + 1.5, tp.z);
+      } else if (activeCam.mode === 'orbit') {
+        const ang = t * 0.35, r = Math.hypot(off[0], off[2]) || 7;
+        desiredPos = new THREE.Vector3(tp.x + Math.sin(ang) * r, tp.y + off[1], tp.z + Math.cos(ang) * r);
+        desiredLook = new THREE.Vector3(tp.x + lo[0], tp.y + lo[1], tp.z + lo[2]);
+      } else {
+        desiredPos = new THREE.Vector3(tp.x + off[0], tp.y + off[1], tp.z + off[2]);
+        desiredLook = new THREE.Vector3(tp.x + lo[0], tp.y + lo[1], tp.z + lo[2]);
+      }
+      const smooth = activeCam.mode === 'cut' ? 0.5 : 0.09;
+      camPos.lerp(desiredPos, smooth); camLook.lerp(desiredLook, smooth);
+      camera.position.copy(camPos); camera.lookAt(camLook);
+    }
+  }
+  renderer.render(scene, camera);
+}
+requestAnimationFrame(animate);
+
+// ---- Build Mode: brick-by-brick stop-motion assembler ----
+let buildScript = null;
+let buildAnims = [];      // active part animations stepped by the 60fps loop
+let buildQueue = [];      // parts waiting to start
+let buildClock = 0;       // seconds since build started
+let buildNextStart = 0;   // when the next group should begin
+let buildLastGroup = null;
+let buildPlaced = 0, buildTotal = 0;
+let buildCreatureGroups = {};  // group -> {remaining, lastIdx}
+let buildPhase = 'idle';  // idle | building | reveal | done
+let buildCamActive = false;
+let buildRevealT = 0;
+let buildOrbitAng = 0;
+let buildRecording = false;
+let buildRecorder = null;
+let buildRecChunks = [];
+
+function makeBuildMesh(part) {
+  const w = Math.max(0.05, part.w || 1), h = Math.max(0.05, part.h || 1), d = Math.max(0.05, part.d || 1);
+  const color = part.color || '#94a3b8';
+  let mesh;
+  if (part.shape === 'cylinder') {
+    const geo = new THREE.CylinderGeometry(w / 2, w / 2, h, 10);
+    const matOpts = { color: new THREE.Color(color), roughness: 0.8 };
+    if (part.tex) matOpts.map = makeVoxelTex(part.tex, color, 1, 1);
+    mesh = new THREE.Mesh(geo, new THREE.MeshStandardMaterial(matOpts));
+  } else {
+    mesh = makeBox(w, h, d, color, part.tex ? { tex: part.tex } : {});
+  }
+  mesh.castShadow = true;
+  return mesh;
+}
+
+function buildStatus(msg) {
+  const el = document.getElementById('buildStatus');
+  el.style.display = 'block';
+  el.textContent = msg;
+}
+
+async function generateBuildScript() {
+  const prompt = document.getElementById('promptInput').value.trim();
+  if (!prompt) { buildStatus('Describe a scene first!'); return; }
+  buildStatus('Qwen is drafting the build script...');
+  document.getElementById('buildGenBtn').disabled = true;
+  try {
+    const r = await fetch('/api/build-scene', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ prompt })
+    });
+    const d = await r.json();
+    if (d.error) throw new Error(d.error);
+    buildScript = d.build;
+    buildStatus(`"${buildScript.title}" — ${buildScript.parts.length} parts ready. Hit Play Build!`);
+    document.getElementById('buildPlayBtn').style.display = 'inline-block';
+    document.getElementById('buildRecBtn').style.display = 'inline-block';
+    refreshBuilds();
+  } catch (e) {
+    buildStatus('Build script failed: ' + e.message);
+  } finally {
+    document.getElementById('buildGenBtn').disabled = false;
+  }
+}
+
+async function refreshBuilds() {
+  const box = document.getElementById('myBuildsBox');
+  const list = document.getElementById('myBuildsList');
+  try {
+    const r = await fetch('/api/builds');
+    const d = await r.json();
+    const builds = d.builds || [];
+    box.style.display = 'block';
+    if (!builds.length) {
+      list.innerHTML = '<div style="font-size:11px;color:var(--dim);">No saved builds yet — hit Build Scene!</div>';
+      return;
+    }
+    list.innerHTML = '';
+    builds.forEach(b => {
+      const row = document.createElement('div');
+      row.style.cssText = 'display:flex;align-items:center;gap:6px;padding:5px 7px;background:var(--bg);border:1px solid var(--border);border-radius:6px;';
+      const dt = b.savedAt ? new Date(b.savedAt * 1000) : null;
+      const when = dt ? (dt.getMonth() + 1) + '/' + dt.getDate() + ' ' + dt.getHours() + ':' + String(dt.getMinutes()).padStart(2, '0') : '';
+      row.innerHTML = '<div style="flex:1;min-width:0;"><div style="font-size:11.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' +
+        (b.title || b.id) + '</div><div style="font-size:10px;color:var(--dim);">' + b.parts + ' parts' + (when ? ' &middot; ' + when : '') + '</div></div>';
+      const btn = document.createElement('button');
+      btn.textContent = 'Load';
+      btn.style.cssText = 'padding:3px 9px;font-size:11px;';
+      btn.addEventListener('click', () => loadSavedBuild(b.id));
+      row.appendChild(btn);
+      list.appendChild(row);
+    });
+  } catch (e) {
+    box.style.display = 'none';
+  }
+}
+
+async function loadSavedBuild(id) {
+  try {
+    const r = await fetch('/api/builds/' + encodeURIComponent(id));
+    const d = await r.json();
+    if (d.error) throw new Error(d.error);
+    buildScript = d.build;
+    buildStatus(`Loaded "${buildScript.title}" — ${buildScript.parts.length} parts. Hit Play Build!`);
+    document.getElementById('buildPlayBtn').style.display = 'inline-block';
+    document.getElementById('buildRecBtn').style.display = 'inline-block';
+  } catch (e) {
+    buildStatus('Load failed: ' + e.message);
+  }
+}
+
+// ---- Story Time: beat-by-beat LEGO story player (persistent stage, delta builds, narration) ----
+let storyData = null;        // {title, world, beats:[{scene, world, narration, parts, moves}]}
+let storyBeatIdx = -1;
+let storyNarrAudio = null;
+let storyFinishing = false;
+let storyCurrentWorld = null;   // world currently on stage
+let storyCurrentScene = null;   // scene label currently on stage
+let storyNarrPending = false;   // narration TTS fetch still in flight
+let storyNarrDone = false;      // narration audio finished playing (or none)
+let storyTransitioning = false; // true while a scene-change fade is swapping worlds (blocks beat re-entry)
+let storySceneToken = 0;        // bumped on stop to cancel in-flight scene-change fades
+
+function storyStatus(msg) {
+  const el = document.getElementById('storyStatus');
+  el.style.display = 'block';
+  el.textContent = msg;
+}
+
+function renderStoryBeatList() {
+  const el = document.getElementById('storyBeatList');
+  if (!storyData || !storyData.beats) { el.style.display = 'none'; return; }
+  el.style.display = 'block';
+  let html = '';
+  let lastScene = null;
+  storyData.beats.forEach((b, i) => {
+    if (b.scene && b.scene !== lastScene) {
+      html += '<div style="font-size:10px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--accent);margin:8px 0 4px;">' + b.scene + '</div>';
+      lastScene = b.scene;
+    }
+    const active = i === storyBeatIdx;
+    const done = storyBeatIdx > i || (storyBeatIdx === storyData.beats.length - 1 && buildPhase === 'done');
+    const moveTag = (b.moves && b.moves.length)
+      ? ' <span style="font-size:10px;opacity:.85;" title="moving!">' +
+        b.moves.map(m => m.style === 'fly' ? '🐉' : (m.style === 'ride' ? '🐎' : '🚶')).join('') + '</span>'
+      : '';
+    html += '<div style="padding:3px 6px;border-radius:5px;margin-bottom:3px;' +
+      (active ? 'background:var(--accent);color:#000;font-weight:600;' : (done ? 'color:var(--dim);text-decoration:line-through;' : '')) +
+      '">' + (i + 1) + '. ' + b.narration + moveTag + '</div>';
+  });
+  el.innerHTML = html;
+}
+
+async function generateStoryBeats() {
+  const story = document.getElementById('promptInput').value.trim();
+  if (!story) { storyStatus('Type a story first! (e.g. "Once upon a time there was a princess in a castle.")'); return; }
+  storyStatus('Qwen is splitting the story into beats...');
+  document.getElementById('storyGenBtn').disabled = true;
+  try {
+    const r = await fetch('/api/story-beats', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ story })
+    });
+    const d = await r.json();
+    if (d.error) throw new Error(d.error);
+    storyData = d.story;
+    storyBeatIdx = -1;
+    storyStatus(`"${storyData.title}" — ${storyData.beats.length} beats ready. Hit Play Story!`);
+    document.getElementById('storyPlayBtn').style.display = 'inline-block';
+    document.getElementById('storyRecBtn').style.display = 'inline-block';
+    renderStoryBeatList();
+    refreshStories();
+  } catch (e) {
+    storyStatus('Story failed: ' + e.message);
+  } finally {
+    document.getElementById('storyGenBtn').disabled = false;
+  }
+}
+
+async function refreshStories() {
+  const box = document.getElementById('myStoriesBox');
+  const list = document.getElementById('myStoriesList');
+  try {
+    const r = await fetch('/api/storytime');
+    const d = await r.json();
+    const stories = d.stories || [];
+    box.style.display = 'block';
+    if (!stories.length) {
+      list.innerHTML = '<div style="font-size:11px;color:var(--dim);">No saved stories yet — hit Story Time!</div>';
+      return;
+    }
+    list.innerHTML = '';
+    stories.forEach(s => {
+      const row = document.createElement('div');
+      row.style.cssText = 'display:flex;align-items:center;gap:6px;padding:5px 7px;background:var(--bg);border:1px solid var(--border);border-radius:6px;';
+      const dt = s.savedAt ? new Date(s.savedAt * 1000) : null;
+      const when = dt ? (dt.getMonth() + 1) + '/' + dt.getDate() + ' ' + dt.getHours() + ':' + String(dt.getMinutes()).padStart(2, '0') : '';
+      row.innerHTML = '<div style="flex:1;min-width:0;"><div style="font-size:11.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' +
+        (s.title || s.id) + '</div><div style="font-size:10px;color:var(--dim);">' + s.beats + ' beats' + (when ? ' &middot; ' + when : '') + '</div></div>';
+      const btn = document.createElement('button');
+      btn.textContent = 'Load';
+      btn.style.cssText = 'padding:3px 9px;font-size:11px;';
+      btn.addEventListener('click', () => loadSavedStory(s.id));
+      row.appendChild(btn);
+      list.appendChild(row);
+    });
+  } catch (e) {
+    box.style.display = 'none';
+  }
+}
+
+async function loadSavedStory(id) {
+  try {
+    const r = await fetch('/api/storytime/' + encodeURIComponent(id));
+    const d = await r.json();
+    if (d.error) throw new Error(d.error);
+    storyData = d.story;
+    storyBeatIdx = -1;
+    storyStatus(`Loaded "${storyData.title}" — ${storyData.beats.length} beats. Hit Play Story!`);
+    document.getElementById('storyPlayBtn').style.display = 'inline-block';
+    document.getElementById('storyRecBtn').style.display = 'inline-block';
+    renderStoryBeatList();
+  } catch (e) {
+    storyStatus('Load failed: ' + e.message);
+  }
+}
+
+function changeStoryScene(newWorld, newScene, callback) {
+  storyTransitioning = true; // guard: block beat-advance re-entry during the fade
+  const myToken = ++storySceneToken;
+  const veil = document.getElementById('fadeVeil');
+  veil.style.opacity = '1';
+  setTimeout(() => {
+    if (storySceneToken !== myToken) return; // cancelled by stopPlayback — abandon this fade
+    // Tear down the old environment and raise the new one
+    while (worldGroup.children.length) worldGroup.remove(worldGroup.children[0]);
+    while (actorGroup.children.length) actorGroup.remove(actorGroup.children[0]);
+    actors = {};
+    ambientParticles = [];
+    storyCurrentWorld = newWorld;
+    storyCurrentScene = newScene;
+    startAmbience(newWorld);
+    veil.style.opacity = '0';
+    // Assemble the new world stop-motion (assembleWorld rebuilds the stage), then start the beat
+    assembleWorld(newWorld, () => {
+      if (storySceneToken !== myToken) return; // cancelled mid-assembly
+      if (callback) callback();
+      storyTransitioning = false;
+    });
+  }, 420);
+}
+
+function startStoryBeat(i) {
+  const beat = storyData.beats[i];
+  storyBeatIdx = i;
+  const beginBeat = () => {
+    buildPhase = 'building';
+    buildQueue = beat.parts.slice();
+    storyMoves = (beat.moves || []).slice();
+    buildPlaced = 0; buildTotal = beat.parts.length;
+    buildCreatureGroups = {};
+    buildAnims = buildAnims || [];
+    const sceneTag = beat.scene ? ` [${beat.scene}]` : '';
+    storyStatus(`Beat ${i + 1}/${storyData.beats.length}${sceneTag}: "${beat.narration}"`);
+    renderStoryBeatList();
+    // Narration (storyteller voice) — builds start immediately, beat waits for BOTH
+    storyNarrPending = true;
+    storyNarrDone = false;
+    fetch('/api/tts', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ text: beat.narration, voice: 'bm_george' })
+    }).then(r => r.json()).then(d => {
+      storyNarrPending = false;
+      if (d.wavUrl) {
+        storyNarrAudio = new Audio(d.wavUrl);
+        storyNarrAudio.onended = () => { storyNarrDone = true; };
+        storyNarrAudio.play().catch(() => { storyNarrDone = true; });
+      } else {
+        storyNarrDone = true;
+      }
+    }).catch(() => { storyNarrPending = false; storyNarrDone = true; });
+  };
+  // Scene change? (new world or new scene label)
+  const needSceneChange = beat.world && beat.world !== storyCurrentWorld;
+  const needLabelChange = beat.scene && beat.scene !== storyCurrentScene;
+  if (needSceneChange || needLabelChange) {
+    const targetWorld = beat.world || storyCurrentWorld;
+    changeStoryScene(targetWorld, beat.scene || storyCurrentScene, beginBeat);
+  } else {
+    beginBeat();
+  }
+}
+
+function finishStoryBeat() {
+  if (storyTransitioning) return; // scene-change fade in flight — next beat already queued
+  if (storyNarrAudio) { try { storyNarrAudio.pause(); } catch (e) {} storyNarrAudio = null; }
+  if (storyBeatIdx + 1 < storyData.beats.length) {
+    startStoryBeat(storyBeatIdx + 1);
+  } else {
+    storyFinishing = true;
+    buildPhase = 'reveal';
+    buildRevealT = 0;
+    playSfx('chime');
+  }
+}
+
+function playStory(record = false) {
+  if (!storyData || !storyData.beats || !storyData.beats.length) return;
+  stopPlayback(false);
+  // Reset stage ONCE for the whole story — beats then APPEND to it
+  while (worldGroup.children.length) worldGroup.remove(worldGroup.children[0]);
+  while (actorGroup.children.length) actorGroup.remove(actorGroup.children[0]);
+  actors = {};
+  ambientParticles = [];
+  storyCurrentWorld = storyData.world || 'farmstead';
+  storyCurrentScene = null;
+
+  buildAnims = [];
+  buildQueue = [];
+  buildClock = 0; buildNextStart = 0; buildLastGroup = null;
+  buildCreatureGroups = {};
+  buildPlaced = 0; buildTotal = 0;
+  buildPhase = 'building'; buildRevealT = 0; buildOrbitAng = 0.6;
+  buildCamActive = true;
+  storyFinishing = false;
+  storyMoves = [];
+  storyMoveAnims = [];
+  ensureAudio();
+  startAmbience(storyData.world || 'farmstead');
+
+  if (record) {
+    const stream = new MediaStream([
+      ...canvas.captureStream(30).getVideoTracks(),
+      ...mediaDest.stream.getAudioTracks(),
+    ]);
+    buildRecChunks = [];
+    const mime = MediaRecorder.isTypeSupported('video/webm;codecs=vp9,opus') ? 'video/webm;codecs=vp9,opus' : 'video/webm';
+    buildRecorder = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 5000000 });
+    buildRecorder.ondataavailable = e => { if (e.data.size > 0) buildRecChunks.push(e.data); };
+    buildRecorder.onstop = async () => {
+      document.getElementById('recDot').style.display = 'none';
+      document.getElementById('hudBadge').textContent = 'Transcoding H.264 MP4 via FFmpeg...';
+      const blob = new Blob(buildRecChunks, { type: 'video/webm' });
+      const title = encodeURIComponent(storyData.title || 'lego_story');
+      try {
+        const r = await fetch(`/api/export/mp4?title=${title}`, { method: 'POST', body: blob });
+        const d = await r.json();
+        if (d.mp4Url) {
+          document.getElementById('dlLink').href = d.mp4Url;
+          document.getElementById('dlLink').textContent = 'Download ' + d.mp4Url.split('/').pop();
+          document.getElementById('dlBox').style.display = 'block';
+          document.getElementById('hudBadge').textContent = 'MP4 Exported!';
+        }
+      } catch (e) { document.getElementById('hudBadge').textContent = 'Export error: ' + e.message; }
+    };
+    buildRecorder.start();
+    buildRecording = true;
+    document.getElementById('recDot').style.display = 'block';
+    document.getElementById('dlBox').style.display = 'none';
+  }
+  document.getElementById('hudBadge').textContent = `Story Time: "${storyData.title}"`;
+  // Assemble the base world stop-motion, then start beat 1
+  storyTransitioning = true;
+  storyStatus(`Assembling the world for "${storyData.title}"...`);
+  assembleWorld(storyCurrentWorld, () => {
+    storyTransitioning = false;
+    startStoryBeat(0);
+  });
+}
+
+// ---- Story Time moves: built characters that walk/ride/fly along a path ----
+let storyMoves = [];        // pending moves for the current beat
+let storyMoveAnims = [];    // active move animations
+
+function startStoryMoves() {
+  storyMoveAnims = [];
+  for (const mv of storyMoves) {
+    // Collect every mesh belonging to this group
+    const meshes = worldGroup.children.filter(c => c.userData && c.userData.group === mv.group);
+    if (!meshes.length) continue;
+    // Centroid of the group = the "anchor" we translate
+    const anchor = new THREE.Vector3();
+    meshes.forEach(m => anchor.add(m.position));
+    anchor.divideScalar(meshes.length);
+    const from = new THREE.Vector3(mv.from[0], anchor.y, mv.from[1]);
+    const to = new THREE.Vector3(mv.to[0], anchor.y, mv.to[1]);
+    // Offset of each mesh relative to the anchor (preserves formation)
+    const offsets = meshes.map(m => m.position.clone().sub(anchor));
+    storyMoveAnims.push({ meshes, offsets, from, to, t: 0, dur: mv.duration || 6, style: mv.style || 'walk' });
+  }
+  if (!storyMoveAnims.length) { finishStoryBeat(); return; }
+  buildPhase = 'moving';
+  playSfx(storyMoves.some(m => m.style === 'fly') ? 'whoosh' : 'pop');
+}
+
+function stepStoryMoves(dt) {
+  let allDone = true;
+  for (const a of storyMoveAnims) {
+    a.t += dt;
+    const u = Math.min(1, a.t / a.dur);
+    const ease = u * u * (3 - 2 * u); // smoothstep
+    const px = a.from.x + (a.to.x - a.from.x) * ease;
+    const pz = a.from.z + (a.to.z - a.from.z) * ease;
+    // Face direction of travel
+    const dx = a.to.x - a.from.x, dz = a.to.z - a.from.z;
+    const yaw = Math.atan2(dx, dz);
+    // Vertical flavor: fly arcs up, walk/ride bobs gently
+    let lift = 0;
+    if (a.style === 'fly') lift = Math.sin(u * Math.PI) * 4;
+    else lift = Math.abs(Math.sin(a.t * 6)) * 0.12;
+    for (let i = 0; i < a.meshes.length; i++) {
+      const m = a.meshes[i], off = a.offsets[i];
+      m.position.set(px + off.x, a.from.y + off.y + lift, pz + off.z);
+      m.rotation.y = yaw;
+    }
+    if (u < 1) allDone = false;
+  }
+  if (allDone) {
+    storyMoveAnims = [];
+    storyMoves = [];
+    finishStoryBeat();
+  }
+}
+
+function playBuild(record = false) {
+  if (!buildScript || !buildScript.parts || !buildScript.parts.length) return;
+  stopPlayback(false);
+  // Reset stage
+  while (worldGroup.children.length) worldGroup.remove(worldGroup.children[0]);
+  while (actorGroup.children.length) actorGroup.remove(actorGroup.children[0]);
+  actors = {};
+  ambientParticles = [];
+  buildWorld(buildScript.world || 'farmstead', []);
+
+  buildAnims = [];
+  buildQueue = buildScript.parts.slice();
+  buildClock = 0; buildNextStart = 0; buildLastGroup = null;
+  buildPlaced = 0; buildTotal = buildScript.parts.length;
+  buildCreatureGroups = {};
+  buildPhase = 'building'; buildRevealT = 0; buildOrbitAng = 0.6;
+  buildCamActive = true;
+  ensureAudio();
+  startAmbience(buildScript.world || 'farmstead');
+
+  if (record) {
+    const stream = new MediaStream([
+      ...canvas.captureStream(30).getVideoTracks(),
+      ...mediaDest.stream.getAudioTracks(),
+    ]);
+    buildRecChunks = [];
+    const mime = MediaRecorder.isTypeSupported('video/webm;codecs=vp9,opus') ? 'video/webm;codecs=vp9,opus' : 'video/webm';
+    buildRecorder = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 5000000 });
+    buildRecorder.ondataavailable = e => { if (e.data.size > 0) buildRecChunks.push(e.data); };
+    buildRecorder.onstop = async () => {
+      document.getElementById('recDot').style.display = 'none';
+      document.getElementById('hudBadge').textContent = 'Transcoding H.264 MP4 via FFmpeg...';
+      const blob = new Blob(buildRecChunks, { type: 'video/webm' });
+      const title = encodeURIComponent(buildScript.title || 'voxel_build');
+      try {
+        const r = await fetch(`/api/export/mp4?title=${title}`, { method: 'POST', body: blob });
+        const d = await r.json();
+        if (d.mp4Url) {
+          document.getElementById('dlLink').href = d.mp4Url;
+          document.getElementById('dlLink').textContent = 'Download ' + d.mp4Url.split('/').pop();
+          document.getElementById('dlBox').style.display = 'block';
+          document.getElementById('hudBadge').textContent = 'MP4 Exported!';
+        }
+      } catch (e) { document.getElementById('hudBadge').textContent = 'Export error: ' + e.message; }
+    };
+    buildRecorder.start();
+    buildRecording = true;
+    document.getElementById('recDot').style.display = 'block';
+    document.getElementById('dlBox').style.display = 'none';
+  }
+  document.getElementById('hudBadge').textContent = `Building "${buildScript.title}"...`;
+}
+
+function startBuildPart(part) {
+  const mesh = makeBuildMesh(part);
+  const cat = (part.category || 'structure').toLowerCase();
+  const finalY = part.y != null ? part.y : (part.h || 1) / 2;
+  mesh.position.set(part.x || 0, finalY, part.z || 0);
+  if (part.rotY) mesh.rotation.y = part.rotY;
+  if (part.group) mesh.userData.group = part.group;
+  worldGroup.add(mesh);
+
+  const anim = { mesh, part, cat, finalY, age: 0, done: false };
+  if (cat === 'roof' || cat === 'npc') {
+    // DROP from above
+    mesh.position.y = finalY + 8;
+    mesh.scale.set(1, 1, 1);
+    anim.kind = 'drop';
+    anim.dur = cat === 'npc' ? 0.25 : 0.35;
+    playSfx(part.sfx || (cat === 'npc' ? 'pop' : 'whoosh'));
+  } else {
+    // POP-IN (ground, structure, detail, creature parts)
+    mesh.scale.set(0.01, 0.01, 0.01);
+    anim.kind = 'pop';
+    anim.dur = 0.28;
+    playSfx(part.sfx || (cat === 'detail' ? 'spark' : 'pop'));
+  }
+  buildAnims.push(anim);
+
+  // Track creature groups for the final boom
+  if (cat === 'creature' && part.group) {
+    if (!buildCreatureGroups[part.group]) buildCreatureGroups[part.group] = { remaining: 0 };
+    buildCreatureGroups[part.group].remaining++;
+  }
+}
+
+function stepBuild(dt) {
+  if (buildPhase === 'moving') {
+    const sceneTag = storyCurrentScene ? ` [${storyCurrentScene}]` : '';
+    document.getElementById('hudBadge').textContent = `Story Time${sceneTag}: beat ${storyBeatIdx + 1}/${storyData.beats.length} — moving...`;
+    stepStoryMoves(dt);
+    return;
+  }
+  if (buildPhase !== 'building' && buildPhase !== 'reveal') return;
+  buildClock += dt;
+
+  // Launch queued groups at medium speed
+  if (buildPhase === 'building' && buildQueue.length && buildClock >= buildNextStart) {
+    const part = buildQueue.shift();
+    const grp = part.group || null;
+    if (grp && grp === buildLastGroup) {
+      startBuildPart(part); // same group: starts together, no extra delay
+    } else {
+      startBuildPart(part);
+      buildLastGroup = grp;
+      buildNextStart = buildClock + 0.18;
+    }
+  }
+
+  // Step active animations
+  for (let i = buildAnims.length - 1; i >= 0; i--) {
+    const a = buildAnims[i];
+    a.age += dt;
+    const u = Math.min(1, a.age / a.dur);
+    if (a.kind === 'pop') {
+      // ease-out-back: overshoot to 1.15 then settle
+      const c1 = 1.70158, c3 = c1 + 1;
+      const s = 1 + c3 * Math.pow(u - 1, 3) + c1 * Math.pow(u - 1, 2);
+      a.mesh.scale.setScalar(Math.max(0.01, s));
+    } else {
+      // drop with gravity + landing squash
+      const fall = u * u;
+      a.mesh.position.y = a.finalY + 8 * (1 - fall);
+      if (u >= 1 && !a.landed) {
+        a.landed = true;
+        a.mesh.position.y = a.finalY;
+        a.squash = 0.12;
+      }
+      if (a.landed && a.squash > 0) {
+        a.squash = Math.max(0, a.squash - dt * 2.5);
+        a.mesh.scale.set(1 + a.squash * 0.6, 1 - a.squash, 1 + a.squash * 0.6);
+      }
+    }
+    if (u >= 1 && (a.kind === 'pop' || a.landed)) {
+      a.mesh.scale.setScalar(1);
+      a.mesh.position.y = a.finalY;
+      buildAnims.splice(i, 1);
+      buildPlaced++;
+      // creature group completion -> boom
+      if (a.part.category === 'creature' && a.part.group && buildCreatureGroups[a.part.group]) {
+        buildCreatureGroups[a.part.group].remaining--;
+        if (buildCreatureGroups[a.part.group].remaining <= 0) {
+          playSfx('boom');
+          delete buildCreatureGroups[a.part.group];
+        }
+      }
+    }
+  }
+
+  // HUD progress
+  if (storyData && storyBeatIdx >= 0) {
+    const sceneTag = storyCurrentScene ? ` [${storyCurrentScene}]` : '';
+    document.getElementById('hudBadge').textContent = `Story Time${sceneTag}: beat ${storyBeatIdx + 1}/${storyData.beats.length} — ${buildPlaced}/${buildTotal} parts`;
+  } else if (buildScript) {
+    document.getElementById('hudBadge').textContent = `Building "${buildScript.title}"... ${buildPlaced}/${buildTotal} parts`;
+  }
+  if (!(storyData && storyBeatIdx >= 0) && buildScript) buildStatus(`Building... ${buildPlaced}/${buildTotal} parts`);
+
+  // Transition to reveal when everything is placed
+  if (!storyTransitioning && buildPhase === 'building' && !buildQueue.length && !buildAnims.length) {
+    const narrDone = !storyNarrPending && storyNarrDone;
+    if (storyData && storyBeatIdx >= 0) {
+      // Story Time: wait for BOTH the build AND the narration to finish, then moves or next beat
+      if (narrDone) {
+        if (storyMoves.length) startStoryMoves();
+        else finishStoryBeat();
+      }
+    } else {
+      buildPhase = 'reveal';
+      buildRevealT = 0;
+      playSfx('chime');
+    }
+  }
+
+  // Camera: orbit during build, ease to 3/4 reveal after
+  if (buildCamActive) {
+    let desiredPos, desiredLook = new THREE.Vector3(0, 2.5, -4);
+    if (buildPhase === 'building') {
+      buildOrbitAng += dt * 0.15;
+      desiredPos = new THREE.Vector3(Math.sin(buildOrbitAng) * 22, 10, Math.cos(buildOrbitAng) * 22 - 4);
+    } else {
+      buildRevealT += dt;
+      const u = Math.min(1, buildRevealT / 1.5);
+      const ease = u * u * (3 - 2 * u);
+      const from = new THREE.Vector3(Math.sin(buildOrbitAng) * 22, 10, Math.cos(buildOrbitAng) * 22 - 4);
+      const to = new THREE.Vector3(14, 8, 14);
+      desiredPos = from.lerp(to, ease);
+      if (u >= 1 && buildPhase === 'reveal') {
+        buildPhase = 'done';
+        buildCamActive = false;
+        if (storyFinishing) {
+          storyStatus(`"${storyData.title}" — The End! ${buildTotal} parts placed.`);
+          document.getElementById('hudBadge').textContent = 'The End!';
+          renderStoryBeatList();
+        } else {
+          buildStatus(`"${buildScript.title}" complete! ${buildTotal} parts placed. Record or describe another scene.`);
+          document.getElementById('hudBadge').textContent = 'Build complete!';
+        }
+        if (buildRecording && buildRecorder && buildRecorder.state !== 'inactive') {
+          buildRecording = false;
+          buildRecorder.stop();
+        }
+      }
+    }
+    camera.position.lerp(desiredPos, 0.08);
+    camera.lookAt(desiredLook);
+  }
+}
+
+// ---- UI Wiring ----
+function setSideTab(which) {
+  ['tabChapter', 'tabPrompt', 'tabForge', 'tabBuild', 'tabStory'].forEach(id => document.getElementById(id).classList.toggle('active', id === which));
+  document.getElementById('chapterControls').style.display = which === 'tabChapter' ? 'flex' : 'none';
+  document.getElementById('chapterControls2').style.display = which === 'tabChapter' ? 'flex' : 'none';
+  document.getElementById('seriesInfo').style.display = (which === 'tabChapter' && document.getElementById('seriesSelect').value) ? 'block' : 'none';
+  document.getElementById('sceneControls').style.display = which === 'tabPrompt' ? 'flex' : 'none';
+  document.getElementById('worldLabRow').style.display = which === 'tabPrompt' ? 'flex' : 'none';
+  if (which === 'tabPrompt') refreshWorlds();
+  else document.getElementById('myWorldsBox').style.display = 'none';
+  document.getElementById('forgeControls').style.display = which === 'tabForge' ? 'flex' : 'none';
+  document.getElementById('kitList').style.display = which === 'tabForge' ? 'block' : 'none';
+  document.getElementById('buildControls').style.display = which === 'tabBuild' ? 'flex' : 'none';
+  document.getElementById('buildStatus').style.display = which === 'tabBuild' && buildScript ? 'block' : 'none';
+  if (which === 'tabBuild') refreshBuilds();
+  else document.getElementById('myBuildsBox').style.display = 'none';
+  document.getElementById('storyControls').style.display = which === 'tabStory' ? 'flex' : 'none';
+  document.getElementById('storyStatus').style.display = which === 'tabStory' && storyData ? 'block' : 'none';
+  document.getElementById('storyBeatList').style.display = which === 'tabStory' && storyData ? 'block' : 'none';
+  if (which === 'tabStory') refreshStories();
+  else document.getElementById('myStoriesBox').style.display = 'none';
+  document.getElementById('promptInput').placeholder = which === 'tabForge'
+    ? "Describe any custom 3D object (e.g. 'A steampunk brass zeppelin with twin spinning propellers and a gondola')..."
+    : (which === 'tabBuild'
+      ? "Describe a scene to build brick by brick (e.g. 'A fantasy castle with a moat and towers, two guards at the gate, a dragon circling overhead')..."
+      : (which === 'tabStory'
+        ? "Tell a story! (e.g. 'Once upon a time there was a princess in a castle. And there was a prince on a white horse who rode up to keep her company.')"
+        : (which === 'tabPrompt'
+        ? "Describe a 3D scene using vehicles, characters, and worlds..."
+        : "Paste any book chapter here — Qwen4-35B adapts it into a multi-scene 3D Episode!")));
+}
+document.getElementById('tabChapter').addEventListener('click', () => setSideTab('tabChapter'));
+document.getElementById('tabPrompt').addEventListener('click', () => setSideTab('tabPrompt'));
+document.getElementById('tabForge').addEventListener('click', () => setSideTab('tabForge'));
+document.getElementById('tabBuild').addEventListener('click', () => setSideTab('tabBuild'));
+document.getElementById('tabStory').addEventListener('click', () => setSideTab('tabStory'));
+document.getElementById('storyGenBtn').addEventListener('click', generateStoryBeats);
+document.getElementById('storyPlayBtn').addEventListener('click', () => playStory(false));
+document.getElementById('storyRecBtn').addEventListener('click', () => playStory(true));
+document.getElementById('buildGenBtn').addEventListener('click', generateBuildScript);
+document.getElementById('buildPlayBtn').addEventListener('click', () => playBuild(false));
+document.getElementById('buildRecBtn').addEventListener('click', () => playBuild(true));
+
+async function refreshObjects() {
+  try {
+    const r = await fetch('/api/objects');
+    const d = await r.json();
+    customObjectLibrary = d.custom || {};
+    const names = [...(d.builtins || []), ...Object.keys(customObjectLibrary)];
+    document.getElementById('kitList').innerHTML = '<b>Library (' + names.length + '):</b> ' + names.join(', ');
+  } catch (e) {}
+}
+
+document.getElementById('forgeBtn').addEventListener('click', async () => {
+  const name = document.getElementById('forgeName').value.trim();
+  const description = document.getElementById('promptInput').value.trim() || name;
+  if (!name) { alert('Enter an object name first!'); return; }
+  const btn = document.getElementById('forgeBtn'); btn.disabled = true; btn.textContent = 'Forging...';
+  try {
+    const r = await fetch('/api/forge-object', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name, description })
+    });
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.error || 'Forge failed');
+    await refreshObjects();
+    // Immediately showcase the newly forged 3D object on stage!
+    loadEpisode({
+      title: 'Forged 3D Object: ' + d.object.name,
+      musicTrack: 'none',
+      scenes: [{
+        title: d.object.name, world: 'deep_space',
+        vehicles: [{ id: 'preview', kit: d.object.id, x: 0, y: 0, z: 0, scale: 1.4 }],
+        characters: [],
+        beats: [{ durationSec: 8, camera: { mode: 'orbit', target: 'preview', offset: [4, 2.5, 6], lookOffset: [0, 0.5, 0] }, actions: [] }]
+      }]
+    });
+    startPlayback(false);
+  } catch (e) { alert('Forge error: ' + e.message); }
+  finally { btn.disabled = false; btn.textContent = 'Forge 3D Object'; }
+});
+
+async function refreshSavedEpisodes(selectId = '') {
+  try {
+    const r = await fetch('/api/episodes');
+    const d = await r.json();
+    const sel = document.getElementById('demoSelect');
+    // Remove previously appended saved options
+    Array.from(sel.options).forEach(o => { if (o.value.startsWith('saved:')) o.remove(); });
+    for (const ep of (d.episodes || [])) {
+      const o = document.createElement('option');
+      o.value = 'saved:' + ep.id;
+      o.textContent = 'Saved: ' + ep.title + ' (' + ep.scenes + ' sc)';
+      sel.insertBefore(o, sel.firstChild);
+      if (selectId && ep.id === selectId) o.selected = true;
+    }
+  } catch (e) {}
+}
+
+document.getElementById('demoSelect').addEventListener('change', async e => {
+  stopPlayback(false);
+  const val = e.target.value;
+  if (val.startsWith('saved:')) {
+    const r = await fetch('/api/episodes/' + val.slice(6));
+    const d = await r.json();
+    if (d.episode) loadEpisode(d.episode);
+  } else if (DEMOS[val]) {
+    loadEpisode(DEMOS[val]);
+  }
+});
+document.getElementById('playBtn').addEventListener('click', () => startPlayback(false));
+document.getElementById('stopBtn').addEventListener('click', () => stopPlayback(false));
+document.getElementById('recBtn').addEventListener('click', () => startPlayback(true));
+document.getElementById('camModeBtn').addEventListener('click', e => { freeCam = !freeCam; e.target.textContent = freeCam ? 'Cam: Free (Drag+Wheel)' : 'Cam: Director'; });
+document.getElementById('worldSelect').addEventListener('change', e => {
+  const v = e.target.value;
+  if (customWorldCache[v]) assembleWorld(v);
+  else buildWorld(v);
+});
+
+// ---- World Lab: generate + manage custom Qwen worlds ----
+function worldLabStatus(msg, show = true) {
+  const el = document.getElementById('worldLabStatus');
+  el.style.display = show ? 'block' : 'none';
+  el.textContent = msg;
+}
+
+async function refreshWorlds() {
+  await refreshCustomWorlds();
+  const box = document.getElementById('myWorldsBox');
+  const list = document.getElementById('myWorldsList');
+  const ids = Object.keys(customWorldCache);
+  if (!ids.length) { box.style.display = 'none'; return; }
+  box.style.display = 'block';
+  list.innerHTML = '';
+  for (const id of ids) {
+    const w = customWorldCache[id];
+    const row = document.createElement('div');
+    row.style.cssText = 'display:flex;gap:6px;align-items:center;';
+    const name = document.createElement('span');
+    name.style.cssText = 'flex:1;font-size:11.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;';
+    name.textContent = (w.title || id) + ' (' + (w.parts || []).length + ' parts)';
+    const playBtn = document.createElement('button');
+    playBtn.textContent = 'Build';
+    playBtn.addEventListener('click', () => assembleWorld(id));
+    const delBtn = document.createElement('button');
+    delBtn.textContent = '✕';
+    delBtn.addEventListener('click', async () => {
+      if (!confirm('Delete world "' + (w.title || id) + '"?')) return;
+      try { await fetch('/api/worlds/' + encodeURIComponent(id), { method: 'DELETE' }); } catch (e) {}
+      delete customWorldCache[id];
+      refreshWorlds();
+    });
+    row.appendChild(name); row.appendChild(playBtn); row.appendChild(delBtn);
+    list.appendChild(row);
+  }
+}
+
+document.getElementById('worldGenBtn').addEventListener('click', async () => {
+  const desc = document.getElementById('worldDescInput').value.trim();
+  if (!desc) { worldLabStatus('Describe a world first!'); return; }
+  const btn = document.getElementById('worldGenBtn');
+  btn.disabled = true;
+  worldLabStatus('Qwen is designing your world... (this takes ~1-2 min)');
+  try {
+    const r = await fetch('/api/generate-world', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ description: desc })
+    });
+    const d = await r.json();
+    if (d.error) throw new Error(d.error);
+    customWorldCache[d.world.id] = d.world;
+    document.getElementById('worldDescInput').value = '';
+    worldLabStatus('World "' + d.world.title + '" generated — ' + d.world.parts.length + ' parts! Assembling...');
+    await refreshWorlds();
+    assembleWorld(d.world.id);
+  } catch (e) {
+    worldLabStatus('World generation failed: ' + e.message);
+  } finally {
+    btn.disabled = false;
+  }
+});
+
+let seriesListCache = [];
+async function refreshSeriesList(selectId = '') {
+  try {
+    const r = await fetch('/api/series');
+    const d = await r.json();
+    seriesListCache = d.series || [];
+    const sel = document.getElementById('seriesSelect');
+    const cur = selectId || sel.value;
+    sel.innerHTML = '<option value="">Series Bible: None (Standalone)</option>';
+    for (const s of seriesListCache) {
+      const o = document.createElement('option');
+      o.value = s.id;
+      o.textContent = `Series: ${s.name} (${(s.characters || []).length} cast)`;
+      if (s.id === cur) o.selected = true;
+      sel.appendChild(o);
+    }
+    updateSeriesInfo();
+  } catch (e) {}
+}
+
+function updateSeriesInfo() {
+  const sid = document.getElementById('seriesSelect').value;
+  const info = document.getElementById('seriesInfo');
+  const s = seriesListCache.find(x => x.id === sid);
+  if (!s) { info.style.display = 'none'; return; }
+  const names = (s.characters || []).map(c => `${c.name || c.id} (${c.voice || 'am_adam'})`);
+  info.innerHTML = names.length
+    ? `<b>Saved Cast:</b> ${names.join(', ')}`
+    : `<b>New Series Bible:</b> Cast from your first adapted chapter will auto-save here!`;
+  info.style.display = 'block';
+}
+
+document.getElementById('seriesSelect').addEventListener('change', updateSeriesInfo);
+document.getElementById('newSeriesBtn').addEventListener('click', async () => {
+  const name = prompt('New Series Bible name (e.g. "Wei - Desolate Realm" or "Kung Fu Kevin"):');
+  if (!name || !name.trim()) return;
+  try {
+    const r = await fetch('/api/series', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name: name.trim() })
+    });
+    const d = await r.json();
+    if (d.series) await refreshSeriesList(d.series.id);
+  } catch (e) { alert('Series error: ' + e.message); }
+});
+
+document.getElementById('genBtn').addEventListener('click', async () => {
+  const txt = document.getElementById('promptInput').value.trim();
+  if (!txt) return;
+  const btn = document.getElementById('genBtn'); btn.disabled = true; btn.textContent = 'Adapting...';
+  const seriesId = document.getElementById('seriesSelect').value;
+  try {
+    const r = await fetch('/api/adapt-chapter', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ chapterText: txt, narration: document.getElementById('narrSelect').value, seriesId })
+    });
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.error || 'Failed');
+    await refreshSavedEpisodes(d.episode.id);
+    if (seriesId) await refreshSeriesList(seriesId);
+    loadEpisode(d.episode);
+    startPlayback(false);
+  } catch (e) { alert('Chapter adapt error: ' + e.message); }
+  finally { btn.disabled = false; btn.textContent = 'Adapt Chapter'; }
+});
+
+document.getElementById('genSceneBtn').addEventListener('click', async () => {
+  const txt = document.getElementById('promptInput').value.trim();
+  if (!txt) return;
+  const btn = document.getElementById('genSceneBtn'); btn.disabled = true; btn.textContent = 'Directing...';
+  try {
+    const r = await fetch('/api/generate-scene', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ prompt: txt, world: document.getElementById('worldSelect').value })
+    });
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.error || 'Failed');
+    await refreshSavedEpisodes(d.episode.id);
+    loadEpisode(d.episode);
+    startPlayback(false);
+  } catch (e) { alert('Director error: ' + e.message); }
+  finally { btn.disabled = false; btn.textContent = 'Direct Scene'; }
+});
+
+// Load music tracks + Demo 1
+(async () => {
+  try {
+    const r = await fetch('/api/music');
+    const d = await r.json();
+    const sel = document.getElementById('musicSelect');
+    for (const t of (d.tracks || [])) {
+      const o = document.createElement('option'); o.value = t.id; o.textContent = 'Music: ' + t.label;
+      sel.appendChild(o);
+    }
+  } catch (e) {}
+  await refreshObjects();
+  await refreshSavedEpisodes();
+  await refreshSeriesList();
+  loadEpisode(DEMOS.seagull_ep);
+})();
+</script>
+</body>
+</html>
