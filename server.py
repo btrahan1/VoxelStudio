@@ -767,7 +767,11 @@ def generate_story_beats(story, world="farmstead"):
         "- Later beats add ONLY what is new (a character, an animal, a prop): 10-50 parts each.\n"
         "- Place new parts in EMPTY space so they don't overlap earlier beats' structures.\n"
         "- CHARACTER CONSISTENCY: once a character appears, describe them with the SAME colors in every later beat "
-        "(e.g. princess = pink dress #ec4899, blonde hair #fbbf24). Reuse the same group naming style.\n"
+        "(e.g. princess = pink dress #ec4899, blonde hair #fbbf24).\n"
+        "- GROUP ID RULE (CRITICAL): a recurring character ALWAYS keeps the EXACT SAME group id in every beat — "
+        "e.g. always \"pig1\", never \"pig1_crafting\" or \"pig1_fleeing\". When a character does something new, "
+        "rebuild them under the same group id at their new position. Never invent suffixed group names for the same character. "
+        "If two characters appear together, give each their own stable group id (pig1, pig2) — never a combined id like \"pig1_pig2\".\n"
         "- narration: 1-2 warm storybook sentences, past tense, no speaker labels.\n"
         "SCENE RULES (for longer stories with multiple locations):\n"
         '- Each beat has a "scene" (short human-readable location name, e.g. "The Castle", "The Market Square", "The Dragon\'s Cave") and a "world" (one of the valid environments).\n'

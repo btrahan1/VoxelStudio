@@ -2836,6 +2836,24 @@ function startStoryBeat(i) {
   storyBeatIdx = i;
   const beginBeat = () => {
     buildPhase = 'building';
+    // Replace semantics: if this beat rebuilds a group that already exists on stage
+    // (same group id reused for a recurring character), remove the old meshes first
+    // so we never stack ghost duplicates of the same character.
+    const beatGroups = new Set((beat.parts || []).map(p => p.group).filter(Boolean));
+    if (beatGroups.size) {
+      for (let k = worldGroup.children.length - 1; k >= 0; k--) {
+        const c = worldGroup.children[k];
+        if (c.userData && c.userData.group && beatGroups.has(c.userData.group)) worldGroup.remove(c);
+      }
+      for (let k = buildAnims.length - 1; k >= 0; k--) {
+        const a = buildAnims[k];
+        if (a.mesh && !a.mesh.parent) buildAnims.splice(k, 1);
+      }
+      for (let k = storyMoveAnims.length - 1; k >= 0; k--) {
+        const mv = storyMoveAnims[k];
+        if (mv.meshes && mv.meshes.some(m => !m.parent)) storyMoveAnims.splice(k, 1);
+      }
+    }
     buildQueue = beat.parts.slice();
     storyMoves = (beat.moves || []).slice();
     buildPlaced = 0; buildTotal = beat.parts.length;
